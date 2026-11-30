@@ -72,9 +72,10 @@ class AboutCredentialsSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         EditorialReveal(
           child: Text(
-            sectionCopy != null
-                ? l10n.pick(sectionCopy!.titleEn, sectionCopy!.titleAr)
-                : l10n.t('about_title'),
+            switch (sectionCopy) {
+              final copy? => l10n.pick(copy.titleEn, copy.titleAr),
+              null => l10n.t('about_title'),
+            },
             style: AppTypography.display(
               context,
               fontSize: ResponsiveLayout.isCompact(context) ? 26 : 36,

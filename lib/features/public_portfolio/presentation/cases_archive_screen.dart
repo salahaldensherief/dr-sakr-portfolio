@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import 'public_portfolio_cubit.dart';
@@ -90,10 +91,10 @@ class _CasesArchiveScreenState extends State<CasesArchiveScreen> {
                                 const SizedBox(height: AppSpacing.xs),
                                 Text(
                                   l10n.t('nav_cases'),
-                                  style: TextStyle(
+                                  style: AppTypography.display(
+                                    context,
+                                    fontSize: isCompact ? 28 : 40,
                                     color: Colors.white,
-                                    fontSize: isCompact ? 26 : 36,
-                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
                               ],

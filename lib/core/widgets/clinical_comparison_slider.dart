@@ -71,93 +71,130 @@ class _ClinicalComparisonSliderState extends State<ClinicalComparisonSlider> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final isCompact = MediaQuery.sizeOf(context).width < AppSpacing.compactMax;
+
+    final modeSwitch = SegmentedButton<bool>(
+      showSelectedIcon: false,
+      segments: [
+        ButtonSegment<bool>(
+          value: false,
+          label: Text(l10n.t('compare_mode_slider')),
+          icon: const Icon(Icons.compare, size: 16),
+        ),
+        ButtonSegment<bool>(
+          value: true,
+          label: Text(l10n.t('compare_mode_side')),
+          icon: const Icon(Icons.view_column_outlined, size: 16),
+        ),
+      ],
+      selected: {_sideBySide},
+      onSelectionChanged: (sel) => setState(() => _sideBySide = sel.first),
+    );
+
+    final fitToggle = OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(44, 38),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
+      ),
+      onPressed: () => setState(() => _fillFrame = !_fillFrame),
+      icon: Icon(_fillFrame ? Icons.fit_screen_outlined : Icons.crop_free, size: 15),
+      label: Text(
+        _fillFrame
+            ? l10n.pick('Full Frame', 'كامل الإطار')
+            : l10n.pick('Fill View', 'ملء العرض'),
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+      ),
+    );
+
+    final zoomBtn = IconButton.outlined(
+      tooltip: l10n.t('zoom_in'),
+      constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+      onPressed: () => _openZoom(context, l10n),
+      icon: const Icon(Icons.fullscreen, size: 18),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xs,
-          children: [
-            // Quick-jump preset pills (100% Before / 50-50 / 100% After)
-            if (!_sideBySide)
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
+        if (isCompact) ...[
+          Row(
+            children: [
+              Expanded(child: modeSwitch),
+              const SizedBox(width: 8),
+              zoomBtn,
+            ],
+          ),
+          if (!_sideBySide) ...[
+            const SizedBox(height: 8),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
                 children: [
                   _presetPill(
                     label: l10n.pick('100% Before', 'قبل 100%'),
                     active: _position >= 0.99,
                     onTap: () => _animateTo(1.0),
                   ),
+                  const SizedBox(width: 6),
                   _presetPill(
                     label: '50 / 50',
                     active: (_position - 0.5).abs() < 0.03,
                     onTap: () => _animateTo(0.5),
                   ),
+                  const SizedBox(width: 6),
                   _presetPill(
                     label: l10n.pick('100% After', 'بعد 100%'),
                     active: _position <= 0.01,
                     onTap: () => _animateTo(0.0),
                   ),
+                  const SizedBox(width: 6),
+                  fitToggle,
                 ],
-              )
-            else
-              Text(
-                l10n.t('slider_hint'),
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(44, 40),
-                    padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
-                  ),
-                  onPressed: () => setState(() => _fillFrame = !_fillFrame),
-                  icon: Icon(
-                    _fillFrame ? Icons.fit_screen_outlined : Icons.crop_free,
-                    size: 16,
-                  ),
-                  label: Text(
-                    _fillFrame
-                        ? l10n.pick('Full Frame', 'كامل الإطار')
-                        : l10n.pick('Fill View', 'ملء العرض'),
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                  ),
-                ),
-                IconButton.outlined(
-                  tooltip: l10n.t('zoom_in'),
-                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                  onPressed: () => _openZoom(context, l10n),
-                  icon: const Icon(Icons.fullscreen, size: 18),
-                ),
-                SegmentedButton<bool>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment<bool>(
-                      value: false,
-                      label: Text(l10n.t('compare_mode_slider')),
-                      icon: const Icon(Icons.compare, size: 16),
-                    ),
-                    ButtonSegment<bool>(
-                      value: true,
-                      label: Text(l10n.t('compare_mode_side')),
-                      icon: const Icon(Icons.view_column_outlined, size: 16),
-                    ),
-                  ],
-                  selected: {_sideBySide},
-                  onSelectionChanged: (sel) => setState(() => _sideBySide = sel.first),
-                ),
-              ],
             ),
           ],
-        ),
+        ] else
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              if (!_sideBySide)
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _presetPill(
+                      label: l10n.pick('100% Before', 'قبل 100%'),
+                      active: _position >= 0.99,
+                      onTap: () => _animateTo(1.0),
+                    ),
+                    _presetPill(
+                      label: '50 / 50',
+                      active: (_position - 0.5).abs() < 0.03,
+                      onTap: () => _animateTo(0.5),
+                    ),
+                    _presetPill(
+                      label: l10n.pick('100% After', 'بعد 100%'),
+                      active: _position <= 0.01,
+                      onTap: () => _animateTo(0.0),
+                    ),
+                  ],
+                )
+              else
+                Text(
+                  l10n.t('slider_hint'),
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [fitToggle, zoomBtn, modeSwitch],
+              ),
+            ],
+          ),
         const SizedBox(height: AppSpacing.sm),
         AnimatedSwitcher(
           duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 260),

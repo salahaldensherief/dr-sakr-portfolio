@@ -488,6 +488,9 @@ class _AdminCaseEditorViewState extends State<AdminCaseEditorView> {
         final consentReady = _piiCleared && _permissionConfirmed;
         final canPublish = basicsReady && consentReady;
 
+        final isCompact = ResponsiveLayout.isCompact(context);
+        final isMedium = ResponsiveLayout.isMedium(context);
+
         return PopScope(
           canPop: !_dirty,
           onPopInvokedWithResult: (didPop, _) {
@@ -500,12 +503,12 @@ class _AdminCaseEditorViewState extends State<AdminCaseEditorView> {
             },
             child: Column(
               children: [
-                // Sticky Persistent Editor Header Bar
+                // Sticky Persistent Editor Header Bar (compact on mobile to maximize form space!)
                 Container(
                   width: double.infinity,
                   padding: EdgeInsetsDirectional.symmetric(
                     horizontal: ResponsiveLayout.horizontalPadding(context),
-                    vertical: 12,
+                    vertical: isCompact ? 8 : 12,
                   ),
                   decoration: const BoxDecoration(
                     color: AppColors.surface,
@@ -514,89 +517,96 @@ class _AdminCaseEditorViewState extends State<AdminCaseEditorView> {
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 1080),
-                      child: Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: AppSpacing.md,
-                        runSpacing: AppSpacing.sm,
+                      child: Row(
                         children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                tooltip: l10n.t('back'),
-                                icon: const Icon(Icons.arrow_back, color: AppColors.navy),
-                                onPressed: _handleBack,
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _currentId.isEmpty ? l10n.t('new_case') : l10n.t('edit_case'),
-                                    style: const TextStyle(
-                                      color: AppColors.navy,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                          IconButton(
+                            tooltip: l10n.t('back'),
+                            icon: const Icon(Icons.arrow_back, color: AppColors.navy),
+                            onPressed: _handleBack,
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _currentId.isEmpty ? l10n.t('new_case') : l10n.t('edit_case'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: AppColors.navy,
+                                    fontSize: isCompact ? 16 : 18,
+                                    fontWeight: FontWeight.w800,
                                   ),
-                                  Row(
-                                    children: [
-                                      _statusPill(l10n, _status),
-                                      if (_dirty) ...[
-                                        const SizedBox(width: 6),
-                                        Text(
+                                ),
+                                Row(
+                                  children: [
+                                    _statusPill(l10n, _status),
+                                    if (_dirty) ...[
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
                                           '• ${l10n.pick('Unsaved edits', 'تعديلات غير محفوظة')}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
                                             color: AppColors.warning,
                                             fontSize: 11.5,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
-                                      ],
+                                      ),
                                     ],
-                                  ),
-                                ],
-                              ),
-                            ],
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                          Wrap(
-                            spacing: AppSpacing.xs,
-                            runSpacing: AppSpacing.xs,
-                            children: [
-                              AppButton(
-                                label: l10n.t('preview_case'),
-                                variant: AppButtonVariant.outlined,
-                                icon: Icons.visibility_outlined,
-                                onPressed: _openPreview,
-                              ),
-                              AppButton(
-                                label: l10n.t('save_draft'),
-                                variant: AppButtonVariant.secondary,
-                                icon: Icons.save_outlined,
-                                isLoading: isSaving,
-                                onPressed: _saveDraft,
-                              ),
-                              AppButton(
-                                label: l10n.t('publish_case'),
-                                icon: Icons.publish_outlined,
-                                isLoading: isSaving,
-                                onPressed: canPublish ? _publish : () => setState(() => _activeTab = 3),
-                              ),
-                            ],
-                          ),
+                          if (isCompact)
+                            IconButton.outlined(
+                              tooltip: l10n.t('preview_case'),
+                              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                              onPressed: _openPreview,
+                              icon: const Icon(Icons.visibility_outlined, size: 18, color: AppColors.navy),
+                            )
+                          else
+                            Wrap(
+                              spacing: AppSpacing.xs,
+                              runSpacing: AppSpacing.xs,
+                              children: [
+                                AppButton(
+                                  label: l10n.t('preview_case'),
+                                  variant: AppButtonVariant.outlined,
+                                  icon: Icons.visibility_outlined,
+                                  onPressed: _openPreview,
+                                ),
+                                AppButton(
+                                  label: l10n.t('save_draft'),
+                                  variant: AppButtonVariant.secondary,
+                                  icon: Icons.save_outlined,
+                                  isLoading: isSaving,
+                                  onPressed: _saveDraft,
+                                ),
+                                AppButton(
+                                  label: l10n.t('publish_case'),
+                                  icon: Icons.publish_outlined,
+                                  isLoading: isSaving,
+                                  onPressed: canPublish ? _publish : () => setState(() => _activeTab = 3),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                     ),
                   ),
                 ),
 
-                // Guided 4-Tab Bar with live completion badges
+                // Guided 4-Tab Bar with concise labels on tablet/mobile so all tabs fit cleanly
                 Container(
                   width: double.infinity,
                   color: AppColors.surface,
                   padding: EdgeInsetsDirectional.symmetric(
                     horizontal: ResponsiveLayout.horizontalPadding(context),
-                    vertical: 10,
+                    vertical: 8,
                   ),
                   child: Center(
                     child: ConstrainedBox(
@@ -608,28 +618,36 @@ class _AdminCaseEditorViewState extends State<AdminCaseEditorView> {
                             _tabButton(
                               index: 0,
                               icon: Icons.title,
-                              label: l10n.pick('1. Basics', '1. البيانات الأساسية'),
+                              label: (isCompact || isMedium)
+                                  ? l10n.pick('1. Basics', '1. الأساسيات')
+                                  : l10n.pick('1. Basics', '1. البيانات الأساسية'),
                               ready: basicsReady,
                             ),
                             const SizedBox(width: 8),
                             _tabButton(
                               index: 1,
                               icon: Icons.format_list_numbered,
-                              label: l10n.pick('2. Clinical & Stages', '2. التفاصيل والمراحل'),
+                              label: (isCompact || isMedium)
+                                  ? l10n.pick('2. Stages', '2. المراحل')
+                                  : l10n.pick('2. Clinical & Stages', '2. التفاصيل والمراحل'),
                               badgeText: '${_stages.length}',
                             ),
                             const SizedBox(width: 8),
                             _tabButton(
                               index: 2,
                               icon: Icons.photo_library_outlined,
-                              label: l10n.pick('3. Photos & Compare', '3. الصور والمقارنة'),
+                              label: (isCompact || isMedium)
+                                  ? l10n.pick('3. Photos', '3. الصور')
+                                  : l10n.pick('3. Photos & Compare', '3. الصور والمقارنة'),
                               badgeText: '${_media.length}',
                             ),
                             const SizedBox(width: 8),
                             _tabButton(
                               index: 3,
                               icon: Icons.verified_user_outlined,
-                              label: l10n.pick('4. Consent & Publish', '4. الإذن والنشر'),
+                              label: (isCompact || isMedium)
+                                  ? l10n.pick('4. Publish', '4. النشر')
+                                  : l10n.pick('4. Consent & Publish', '4. الإذن والنشر'),
                               ready: consentReady,
                             ),
                           ],
@@ -665,6 +683,42 @@ class _AdminCaseEditorViewState extends State<AdminCaseEditorView> {
                     ),
                   ),
                 ),
+
+                // Thumb-friendly Sticky Bottom Action Bar on Compact Mobile screens!
+                if (isCompact)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 12),
+                    decoration: const BoxDecoration(
+                      color: AppColors.surface,
+                      border: Border(top: BorderSide(color: AppColors.border)),
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: AppButton(
+                              label: l10n.t('save_draft'),
+                              variant: AppButtonVariant.secondary,
+                              icon: Icons.save_outlined,
+                              isLoading: isSaving,
+                              onPressed: _saveDraft,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: AppButton(
+                              label: l10n.pick('Publish', 'نشر'),
+                              icon: Icons.publish_outlined,
+                              isLoading: isSaving,
+                              onPressed: canPublish ? _publish : () => setState(() => _activeTab = 3),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

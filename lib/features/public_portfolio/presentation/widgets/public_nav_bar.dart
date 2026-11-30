@@ -28,8 +28,11 @@ class PublicNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isDesktop = ResponsiveLayout.isDesktop(context);
-    final isCompact = ResponsiveLayout.isCompact(context);
+    final width = MediaQuery.sizeOf(context).width;
+    final isDesktop = width >= AppSpacing.mediumMax;
+    final isMedium = width >= AppSpacing.compactMax && width < AppSpacing.mediumMax;
+    final isCompact = width < AppSpacing.compactMax;
+    final isTiny = width < 360;
 
     return Container(
       decoration: const BoxDecoration(
@@ -38,70 +41,79 @@ class PublicNavBar extends StatelessWidget {
       ),
       child: ContentContainer(
         padding: EdgeInsetsDirectional.symmetric(
-          horizontal: ResponsiveLayout.horizontalPadding(context),
-          vertical: 12,
+          horizontal: isTiny ? 12 : ResponsiveLayout.horizontalPadding(context),
+          vertical: 10,
         ),
         child: Row(
           children: [
-            InkWell(
-              onTap: () => context.go('/'),
-              borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.symmetric(vertical: 4, horizontal: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: AppColors.navy,
-                        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Text(
-                        'MS',
-                        style: TextStyle(
-                          color: AppColors.sandLight,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: InkWell(
+                  onTap: () => context.go('/'),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(vertical: 4, horizontal: 2),
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          l10n.pick(profile.brandShortEn, profile.brandShortAr),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                        Container(
+                          width: isTiny ? 32 : 36,
+                          height: isTiny ? 32 : 36,
+                          decoration: BoxDecoration(
                             color: AppColors.navy,
-                            fontWeight: FontWeight.w800,
-                            fontSize: isCompact ? 13 : 15,
-                            letterSpacing: l10n.isArabic ? 0 : 0.6,
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                           ),
-                        ),
-                        if (!isCompact)
-                          Text(
-                            l10n.pick('DENTAL CLINICAL PORTFOLIO', 'بورتفوليو طب الأسنان السريري'),
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 1.2,
+                          alignment: Alignment.center,
+                          child: Text(
+                            'MS',
+                            style: TextStyle(
+                              color: AppColors.sandLight,
+                              fontWeight: FontWeight.w800,
+                              fontSize: isTiny ? 12 : 14,
+                              letterSpacing: 0.8,
                             ),
                           ),
+                        ),
+                        SizedBox(width: isTiny ? 8 : AppSpacing.sm),
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                l10n.pick(profile.brandShortEn, profile.brandShortAr),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: AppColors.navy,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: isTiny ? 12.5 : (isCompact ? 13.5 : 15),
+                                  letterSpacing: l10n.isArabic ? 0 : 0.5,
+                                ),
+                              ),
+                              if (!isCompact)
+                                Text(
+                                  l10n.pick('DENTAL CLINICAL PORTFOLIO', 'بورتفوليو طب الأسنان السريري'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: AppColors.textMuted,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 1.1,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             if (isDesktop) ...[
               _navLink(l10n.t('nav_home'), () => context.go('/')),
               if (onAboutTap != null) _navLink(l10n.t('nav_about'), onAboutTap!),
@@ -109,7 +121,7 @@ class PublicNavBar extends StatelessWidget {
               _navLink(l10n.t('nav_cases'), () => context.go('/cases')),
               if (onContactTap != null) _navLink(l10n.t('nav_contact'), onContactTap!),
               const SizedBox(width: AppSpacing.xs),
-              _langToggle(context, l10n),
+              _langToggle(context, l10n, compact: false),
               const SizedBox(width: AppSpacing.xs),
               AppButton(
                 label: l10n.t('nav_admin'),
@@ -117,9 +129,34 @@ class PublicNavBar extends StatelessWidget {
                 icon: Icons.dashboard_customize_outlined,
                 onPressed: () => context.go('/admin'),
               ),
-            ] else ...[
-              _langToggle(context, l10n),
+            ] else if (isMedium) ...[
+              _navLink(l10n.t('nav_cases'), () => context.go('/cases')),
               const SizedBox(width: 4),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(48, 44),
+                  foregroundColor: AppColors.navy,
+                  backgroundColor: AppColors.sandSoft,
+                  side: const BorderSide(color: AppColors.sand),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                  ),
+                ),
+                onPressed: () => context.go('/admin'),
+                icon: const Icon(Icons.dashboard_customize_outlined, size: 16),
+                label: Text(l10n.t('nav_admin'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+              ),
+              const SizedBox(width: 8),
+              _langToggle(context, l10n, compact: false),
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: l10n.t('open_menu'),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: const Icon(Icons.menu, color: AppColors.navy),
+                onPressed: onOpenDrawer ?? () => Scaffold.of(context).openEndDrawer(),
+              ),
+            ] else ...[
+              _langToggle(context, l10n, compact: true),
               IconButton(
                 tooltip: l10n.t('open_menu'),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -137,7 +174,7 @@ class PublicNavBar extends StatelessWidget {
     return TextButton(
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
         foregroundColor: AppColors.textPrimary,
       ),
       onPressed: onTap,
@@ -148,11 +185,11 @@ class PublicNavBar extends StatelessWidget {
     );
   }
 
-  Widget _langToggle(BuildContext context, AppLocalizations l10n) {
+  Widget _langToggle(BuildContext context, AppLocalizations l10n, {required bool compact}) {
     return OutlinedButton(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(52, 48),
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
+        minimumSize: Size(compact ? 44 : 52, 44),
+        padding: EdgeInsetsDirectional.symmetric(horizontal: compact ? 10 : 14),
         foregroundColor: AppColors.navy,
         side: const BorderSide(color: AppColors.borderStrong),
         shape: RoundedRectangleBorder(

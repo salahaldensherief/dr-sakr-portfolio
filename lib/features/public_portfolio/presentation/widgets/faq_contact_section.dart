@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/url_helper.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
@@ -91,10 +92,9 @@ class _FaqContactSectionState extends State<FaqContactSection> {
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     l10n.t('faq_title'),
-                    style: TextStyle(
-                      color: AppColors.navy,
-                      fontSize: isCompact ? 24 : 30,
-                      fontWeight: FontWeight.w800,
+                    style: AppTypography.display(
+                      context,
+                      fontSize: isCompact ? 24 : 32,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -193,10 +193,9 @@ class _FaqContactSectionState extends State<FaqContactSection> {
         const SizedBox(height: AppSpacing.xs),
         Text(
           l10n.t('contact_title'),
-          style: const TextStyle(
-            color: AppColors.navy,
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
+          style: AppTypography.display(
+            context,
+            fontSize: ResponsiveLayout.isCompact(context) ? 24 : 32,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -356,7 +355,7 @@ class _FaqContactSectionState extends State<FaqContactSection> {
                       ),
                     ),
                   ],
-                  if (state.inquiryError != null) ...[
+                  if (state.inquiryError case final err?) ...[
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsetsDirectional.all(AppSpacing.md),
@@ -366,7 +365,7 @@ class _FaqContactSectionState extends State<FaqContactSection> {
                         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                       ),
                       child: Text(
-                        state.inquiryError!,
+                        err,
                         style: const TextStyle(color: AppColors.danger, fontSize: 13),
                       ),
                     ),

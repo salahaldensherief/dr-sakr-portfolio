@@ -50,9 +50,10 @@ class ServicesSection extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    sectionCopy != null
-                        ? l10n.pick(sectionCopy!.titleEn, sectionCopy!.titleAr)
-                        : l10n.t('areas_title'),
+                    switch (sectionCopy) {
+                      final copy? => l10n.pick(copy.titleEn, copy.titleAr),
+                      null => l10n.t('areas_title'),
+                    },
                     style: AppTypography.display(
                       context,
                       fontSize: isCompact ? 26 : 36,

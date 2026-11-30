@@ -169,16 +169,22 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
                             ),
                           ),
                           const SizedBox(width: AppSpacing.xs),
-                          OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(48, 44),
+                          if (isDesktop)
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(48, 44),
+                              ),
+                              onPressed: () => context.go('/'),
+                              icon: const Icon(Icons.public, size: 16),
+                              label: Text(l10n.t('admin_view_public')),
+                            )
+                          else
+                            IconButton.outlined(
+                              tooltip: l10n.t('admin_view_public'),
+                              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                              onPressed: () => context.go('/'),
+                              icon: const Icon(Icons.public, size: 18, color: AppColors.navy),
                             ),
-                            onPressed: () => context.go('/'),
-                            icon: const Icon(Icons.public, size: 16),
-                            label: Text(
-                              isDesktop ? l10n.t('admin_view_public') : '',
-                            ),
-                          ),
                           const SizedBox(width: AppSpacing.xs),
                           OutlinedButton(
                             style: OutlinedButton.styleFrom(

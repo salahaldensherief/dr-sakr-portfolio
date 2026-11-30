@@ -140,10 +140,10 @@ class AdminOverviewView extends StatelessWidget {
                     builder: (context, constraints) {
                       final cols = constraints.maxWidth >= 900
                           ? 4
-                          : constraints.maxWidth >= 520
+                          : constraints.maxWidth >= 340
                               ? 2
                               : 1;
-                      const gap = AppSpacing.md;
+                      const gap = AppSpacing.sm;
                       final cardW = (constraints.maxWidth - gap * (cols - 1)) / cols;
                       return Wrap(
                         spacing: gap,
@@ -267,6 +267,7 @@ class AdminOverviewView extends StatelessWidget {
     Color accent,
     VoidCallback onTap,
   ) {
+    final compactCard = width < 220;
     return SizedBox(
       width: width,
       child: Card(
@@ -274,45 +275,84 @@ class AdminOverviewView extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-            child: Row(
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, color: accent),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
+            padding: EdgeInsetsDirectional.all(compactCard ? AppSpacing.sm + 4 : AppSpacing.md),
+            child: compactCard
+                ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        value,
-                        style: const TextStyle(
-                          color: AppColors.navy,
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      Row(
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(icon, color: accent, size: 19),
+                          ),
+                          const Spacer(),
+                          Text(
+                            value,
+                            style: const TextStyle(
+                              color: AppColors.navy,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
                       ),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppColors.textSecondary,
-                          fontSize: 12.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
+                  )
+                : Row(
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(icon, color: accent),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              value,
+                              style: const TextStyle(
+                                color: AppColors.navy,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              label,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, size: 18, color: AppColors.textMuted),
+                    ],
                   ),
-                ),
-                const Icon(Icons.chevron_right, size: 18, color: AppColors.textMuted),
-              ],
-            ),
           ),
         ),
       ),

@@ -266,24 +266,25 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
 
                               // 3. Clinical Photography & Radiographs Gallery (with zoom)
                               if (clinicalCase.media.isNotEmpty) ...[
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                Wrap(
+                                  alignment: WrapAlignment.spaceBetween,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: AppSpacing.md,
+                                  runSpacing: 4,
                                   children: [
-                                    Expanded(
-                                      child: Text(
-                                        l10n.t('clinical_gallery'),
-                                        style: const TextStyle(
-                                          color: AppColors.navy,
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w800,
-                                        ),
+                                    Text(
+                                      l10n.t('clinical_gallery'),
+                                      style: const TextStyle(
+                                        color: AppColors.navy,
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w800,
                                       ),
                                     ),
                                     Text(
                                       l10n.t('tap_to_zoom'),
                                       style: const TextStyle(
                                         color: AppColors.textMuted,
-                                        fontSize: 12,
+                                        fontSize: 12.5,
                                       ),
                                     ),
                                   ],

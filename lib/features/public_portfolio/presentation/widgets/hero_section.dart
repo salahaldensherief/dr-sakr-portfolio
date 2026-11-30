@@ -11,11 +11,10 @@ import '../../../../core/widgets/smart_media_image.dart';
 import '../../../../domain/entities/doctor_profile.dart';
 import '../../../../domain/entities/site_settings.dart';
 
-/// Editorial luxury Hero inspired by Awwwards medical portfolios & Dr. Sakr's PDF:
-/// - Deep midnight-navy gradient with subtle champagne ambient glow
-/// - Editorial serif display headline paired with clean geometric body text
-/// - Offset architectural portrait frame on desktop + compact above-the-fold identity on mobile
-/// - Staggered EditorialReveal entrance animations honoring reduced motion.
+/// Editorial luxury Hero engineered intentionally for EVERY screen class:
+/// - Desktop (>= 1024px): 60/40 split with full offset architectural portrait frame
+/// - Tablet (640-1023px): True editorial 2-column split (62/38) matching desktop luxury!
+/// - Mobile (< 640px): Crisp top portrait+identity card, full-width pill CTAs, full-width fact strip above the fold.
 class HeroSection extends StatelessWidget {
   final DoctorProfile profile;
   final SiteSection? sectionCopy;
@@ -32,8 +31,10 @@ class HeroSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = ResponsiveLayout.isDesktop(context);
-    final isCompact = ResponsiveLayout.isCompact(context);
+    final width = MediaQuery.sizeOf(context).width;
+    final isDesktop = width >= AppSpacing.mediumMax;
+    final isTablet = width >= AppSpacing.compactMax && width < AppSpacing.mediumMax;
+    final isCompact = width < AppSpacing.compactMax;
 
     return Container(
       width: double.infinity,
@@ -51,14 +52,13 @@ class HeroSection extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Subtle ambient champagne radial accent (static, zero pointer-jank)
           PositionedDirectional(
             top: -120,
             end: -80,
             child: IgnorePointer(
               child: Container(
-                width: 440,
-                height: 440,
+                width: isCompact ? 260 : 440,
+                height: isCompact ? 260 : 440,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
@@ -74,75 +74,110 @@ class HeroSection extends StatelessWidget {
           ContentContainer(
             padding: EdgeInsetsDirectional.symmetric(
               horizontal: ResponsiveLayout.horizontalPadding(context),
-              vertical: isCompact ? AppSpacing.lg : 56,
+              vertical: isCompact ? AppSpacing.lg : (isTablet ? 40 : 56),
             ),
-            child: isDesktop
+            child: (isDesktop || isTablet)
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Expanded(flex: 7, child: _buildHeadlineAndActions(context, isCompact: false, showIdentityHeader: true)),
-                      const SizedBox(width: AppSpacing.xxl),
-                      Expanded(flex: 5, child: _buildDesktopPortrait(context)),
+                      Expanded(
+                        flex: isDesktop ? 7 : 6,
+                        child: _buildHeadlineAndActions(
+                          context,
+                          isCompact: false,
+                          isTablet: isTablet,
+                          showIdentityHeader: true,
+                        ),
+                      ),
+                      SizedBox(width: isDesktop ? AppSpacing.xxl : AppSpacing.xl),
+                      Expanded(
+                        flex: isDesktop ? 5 : 4,
+                        child: _buildFramedPortrait(
+                          context,
+                          maxWidth: isDesktop ? 386 : 265,
+                        ),
+                      ),
                     ],
                   )
-                : _buildCompactAndMediumHero(context, isCompact),
+                : _buildCompactMobileHero(context),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildCompactAndMediumHero(BuildContext context, bool isCompact) {
+  Widget _buildCompactMobileHero(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isTiny = MediaQuery.sizeOf(context).width < 360;
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         EditorialReveal(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: isCompact ? 86 : 114,
-                height: isCompact ? 106 : 138,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                  border: Border.all(color: AppColors.sand, width: 2),
-                  boxShadow: const [
-                    BoxShadow(color: Colors.black26, blurRadius: 16, offset: Offset(0, 6)),
-                  ],
+          child: Container(
+            padding: const EdgeInsetsDirectional.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+              border: Border.all(color: AppColors.sand.withValues(alpha: 0.35)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: isTiny ? 76 : 90,
+                  height: isTiny ? 94 : 110,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                    border: Border.all(color: AppColors.sand, width: 1.8),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: SmartMediaImage(
+                    pathOrUrl: profile.portraitPath,
+                    memoryBytes: memoryMedia[profile.portraitPath],
+                    fit: BoxFit.cover,
+                    semanticLabel: l10n.pick(profile.fullNameEn, profile.fullNameAr),
+                  ),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: SmartMediaImage(
-                  pathOrUrl: profile.portraitPath,
-                  memoryBytes: memoryMedia[profile.portraitPath],
-                  fit: BoxFit.cover,
-                  semanticLabel: l10n.pick(profile.fullNameEn, profile.fullNameAr),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _degreeChip(l10n),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.pick(profile.fullNameEn, profile.fullNameAr),
-                      style: AppTypography.display(
-                        context,
-                        fontSize: isCompact ? 22 : 28,
-                        color: Colors.white,
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.pick(profile.fullNameEn, profile.fullNameAr),
+                        style: AppTypography.display(
+                          context,
+                          fontSize: isTiny ? 19 : 22,
+                          color: Colors.white,
+                          height: 1.18,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.pick(profile.degreeEn, profile.degreeAr),
+                        style: const TextStyle(
+                          color: AppColors.sandLight,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        _buildHeadlineAndActions(context, isCompact: isCompact, showIdentityHeader: false),
+        const SizedBox(height: AppSpacing.md),
+        _buildHeadlineAndActions(
+          context,
+          isCompact: true,
+          isTablet: false,
+          showIdentityHeader: false,
+        ),
       ],
     );
   }
@@ -150,6 +185,7 @@ class HeroSection extends StatelessWidget {
   Widget _buildHeadlineAndActions(
     BuildContext context, {
     required bool isCompact,
+    required bool isTablet,
     required bool showIdentityHeader,
   }) {
     final l10n = AppLocalizations.of(context);
@@ -160,8 +196,40 @@ class HeroSection extends StatelessWidget {
         ? l10n.pick(sectionCopy!.subtitleEn, sectionCopy!.subtitleAr)
         : l10n.pick(profile.bioEn, profile.bioAr);
 
+    final primaryBtn = FilledButton.icon(
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.sand,
+        foregroundColor: AppColors.navyDark,
+        minimumSize: Size(isCompact ? double.infinity : 170, AppSpacing.minTouchTarget),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 22, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      ),
+      onPressed: () => context.go('/cases'),
+      icon: const Icon(Icons.collections_bookmark_outlined, size: 18),
+      label: Text(
+        l10n.t('hero_cta_cases'),
+        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+      ),
+    );
+
+    final secondaryBtn = OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Colors.white,
+        side: BorderSide(color: AppColors.sand.withValues(alpha: 0.65)),
+        minimumSize: Size(isCompact ? double.infinity : 170, AppSpacing.minTouchTarget),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 22, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      ),
+      onPressed: onContactTap,
+      icon: const Icon(Icons.chat_bubble_outline, size: 18),
+      label: Text(
+        l10n.t('hero_cta_contact'),
+        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+      ),
+    );
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: isCompact ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
       children: [
         if (showIdentityHeader) ...[
           EditorialReveal(child: _degreeChip(l10n)),
@@ -171,15 +239,17 @@ class HeroSection extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(width: 28, height: 1.8, color: AppColors.sand),
+                Container(width: 24, height: 1.8, color: AppColors.sand),
                 const SizedBox(width: 10),
-                Text(
-                  l10n.pick(profile.fullNameEn, profile.fullNameAr),
-                  style: const TextStyle(
-                    color: AppColors.sandLight,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.6,
+                Flexible(
+                  child: Text(
+                    l10n.pick(profile.fullNameEn, profile.fullNameAr),
+                    style: TextStyle(
+                      color: AppColors.sandLight,
+                      fontSize: isTablet ? 15 : 16,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
+                    ),
                   ),
                 ),
               ],
@@ -193,23 +263,23 @@ class HeroSection extends StatelessWidget {
             headline,
             style: AppTypography.display(
               context,
-              fontSize: isCompact ? 30 : 52,
+              fontSize: isCompact ? 30 : (isTablet ? 38 : 52),
               color: Colors.white,
               height: 1.12,
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         EditorialReveal(
           delay: const Duration(milliseconds: 200),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
+            constraints: const BoxConstraints(maxWidth: 580),
             child: Text(
               subtitle,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.84),
-                fontSize: isCompact ? 15 : 17,
-                height: 1.7,
+                color: Colors.white.withValues(alpha: 0.85),
+                fontSize: isCompact ? 14.5 : (isTablet ? 15.5 : 17),
+                height: 1.65,
               ),
             ),
           ),
@@ -217,51 +287,26 @@ class HeroSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         EditorialReveal(
           delay: const Duration(milliseconds: 280),
-          child: Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.sand,
-                  foregroundColor: AppColors.navyDark,
-                  minimumSize: const Size(176, AppSpacing.minTouchTarget),
-                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 24, vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
+          child: isCompact
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    primaryBtn,
+                    const SizedBox(height: AppSpacing.xs),
+                    secondaryBtn,
+                  ],
+                )
+              : Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [primaryBtn, secondaryBtn],
                 ),
-                onPressed: () => context.go('/cases'),
-                icon: const Icon(Icons.collections_bookmark_outlined, size: 18),
-                label: Text(
-                  l10n.t('hero_cta_cases'),
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                ),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: AppColors.sand.withValues(alpha: 0.65)),
-                  minimumSize: const Size(176, AppSpacing.minTouchTarget),
-                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 24, vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                onPressed: onContactTap,
-                icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                label: Text(
-                  l10n.t('hero_cta_contact'),
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                ),
-              ),
-            ],
-          ),
         ),
         const SizedBox(height: AppSpacing.lg),
         EditorialReveal(
           delay: const Duration(milliseconds: 350),
           child: Container(
+            width: isCompact ? double.infinity : null,
             padding: const EdgeInsetsDirectional.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.06),
@@ -285,7 +330,7 @@ class HeroSection extends StatelessWidget {
 
   Widget _degreeChip(AppLocalizations l10n) {
     return Container(
-      padding: const EdgeInsetsDirectional.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 13, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(24),
@@ -320,23 +365,22 @@ class HeroSection extends StatelessWidget {
     );
   }
 
-  Widget _buildDesktopPortrait(BuildContext context) {
+  Widget _buildFramedPortrait(BuildContext context, {required double maxWidth}) {
     final l10n = AppLocalizations.of(context);
     return EditorialReveal(
       delay: const Duration(milliseconds: 180),
       child: Align(
         alignment: AlignmentDirectional.centerEnd,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 386),
+          constraints: BoxConstraints(maxWidth: maxWidth),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // Subtle architectural champagne offset frame
               PositionedDirectional(
-                top: 14,
-                start: 14,
-                end: -14,
-                bottom: -14,
+                top: 12,
+                start: 12,
+                end: -12,
+                bottom: -12,
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
@@ -355,8 +399,8 @@ class HeroSection extends StatelessWidget {
                   boxShadow: const [
                     BoxShadow(
                       color: Colors.black38,
-                      blurRadius: 36,
-                      offset: Offset(0, 18),
+                      blurRadius: 32,
+                      offset: Offset(0, 14),
                     ),
                   ],
                 ),

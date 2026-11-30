@@ -42,43 +42,47 @@ class FeaturedCasesSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.end,
-              spacing: AppSpacing.md,
-              runSpacing: AppSpacing.md,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.t('featured_eyebrow'),
-                      style: const TextStyle(
-                        color: AppColors.clinicalTeal,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.md,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.t('featured_eyebrow'),
+                        style: const TextStyle(
+                          color: AppColors.clinicalTeal,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.5,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      sectionCopy != null
-                          ? l10n.pick(sectionCopy!.titleEn, sectionCopy!.titleAr)
-                          : l10n.t('featured_title'),
-                      style: AppTypography.display(
-                        context,
-                        fontSize: isCompact ? 26 : 36,
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        switch (sectionCopy) {
+                          final copy? => l10n.pick(copy.titleEn, copy.titleAr),
+                          null => l10n.t('featured_title'),
+                        },
+                        style: AppTypography.display(
+                          context,
+                          fontSize: isCompact ? 26 : 36,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                AppButton(
-                  label: l10n.t('view_all_cases'),
-                  variant: AppButtonVariant.outlined,
-                  icon: Icons.grid_view_outlined,
-                  onPressed: () => context.go('/cases'),
-                ),
-              ],
+                    ],
+                  ),
+                  AppButton(
+                    label: l10n.t('view_all_cases'),
+                    variant: AppButtonVariant.outlined,
+                    icon: Icons.grid_view_outlined,
+                    onPressed: () => context.go('/cases'),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.xl),
             if (cases.isEmpty)
