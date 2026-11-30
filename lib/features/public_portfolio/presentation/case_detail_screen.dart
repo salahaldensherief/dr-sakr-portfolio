@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/clinical_comparison_slider.dart';
+import '../../../core/widgets/editorial_reveal.dart';
 import '../../../core/widgets/image_zoom_dialog.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/smart_media_image.dart';
@@ -152,52 +154,77 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Header band
+                        // Luxury Editorial Header Band
                         Container(
-                          color: AppColors.navy,
-                          padding: EdgeInsetsDirectional.symmetric(
-                            vertical: isCompact ? AppSpacing.lg : AppSpacing.xl,
-                          ),
-                          child: ContentContainer(
-                            maxWidth: 1040,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (widget.previewDraft == null)
-                                  TextButton.icon(
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: AppColors.sandLight,
-                                      padding: EdgeInsetsDirectional.zero,
-                                    ),
-                                    onPressed: () => context.go('/cases'),
-                                    icon: Icon(
-                                      l10n.isArabic ? Icons.arrow_forward : Icons.arrow_back,
-                                      size: 18,
-                                    ),
-                                    label: Text(l10n.t('back_to_archive')),
-                                  ),
-                                const SizedBox(height: AppSpacing.sm),
-                                Wrap(
-                                  spacing: AppSpacing.xs,
-                                  runSpacing: AppSpacing.xs,
-                                  children: [
-                                    if (cat != null)
-                                      _darkTag(l10n.pick(cat.nameEn, cat.nameAr), isGold: true),
-                                    ...clinicalCase.tags.map((tag) => _darkTag(tag)),
-                                  ],
-                                ),
-                                const SizedBox(height: AppSpacing.md),
-                                Text(
-                                  l10n.pick(clinicalCase.titleEn, clinicalCase.titleAr),
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: isCompact ? 24 : 34,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.25,
-                                  ),
-                                ),
-                              ],
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: AlignmentDirectional.topStart,
+                              end: AlignmentDirectional.bottomEnd,
+                              colors: [AppColors.navyDark, AppColors.navy, AppColors.navyLight],
                             ),
+                            border: Border(bottom: BorderSide(color: AppColors.sand, width: 2)),
+                          ),
+                          child: Stack(
+                            children: [
+                              PositionedDirectional(
+                                top: -90,
+                                end: -60,
+                                child: IgnorePointer(
+                                  child: EditorialAmbientGlow(
+                                    size: 280,
+                                    color: AppColors.sand.withValues(alpha: 0.15),
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: EdgeInsetsDirectional.symmetric(
+                                  vertical: isCompact ? AppSpacing.lg : AppSpacing.xl,
+                                ),
+                                child: ContentContainer(
+                                  maxWidth: 1040,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      if (widget.previewDraft == null)
+                                        TextButton.icon(
+                                          style: TextButton.styleFrom(
+                                            foregroundColor: AppColors.sandLight,
+                                            padding: EdgeInsetsDirectional.zero,
+                                          ),
+                                          onPressed: () => context.go('/cases'),
+                                          icon: Icon(
+                                            l10n.isArabic ? Icons.arrow_forward : Icons.arrow_back,
+                                            size: 18,
+                                          ),
+                                          label: Text(l10n.t('back_to_archive')),
+                                        ),
+                                      const SizedBox(height: AppSpacing.sm),
+                                      Wrap(
+                                        spacing: AppSpacing.xs,
+                                        runSpacing: AppSpacing.xs,
+                                        children: [
+                                          if (cat != null)
+                                            _darkTag(l10n.pick(cat.nameEn, cat.nameAr), isGold: true),
+                                          ...clinicalCase.tags.map((tag) => _darkTag(tag)),
+                                        ],
+                                      ),
+                                      const SizedBox(height: AppSpacing.md),
+                                      EditorialReveal(
+                                        child: Text(
+                                          l10n.pick(clinicalCase.titleEn, clinicalCase.titleAr),
+                                          style: AppTypography.display(
+                                            context,
+                                            fontSize: isCompact ? 26 : 38,
+                                            color: Colors.white,
+                                            height: 1.2,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         // Main content
@@ -585,6 +612,12 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                                   ),
                                 ),
                               ),
+
+                              // 6. Explore Next Case flow card
+                              if (widget.previewDraft == null && bundle.publishedCases.length > 1) ...[
+                                const SizedBox(height: AppSpacing.xl),
+                                _buildNextCaseBanner(context, l10n, bundle.publishedCases, clinicalCase),
+                              ],
                             ],
                           ),
                         ),
@@ -602,6 +635,75 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildNextCaseBanner(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<ClinicalCase> allPublished,
+    ClinicalCase current,
+  ) {
+    final idx = allPublished.indexWhere((c) => c.slug == current.slug);
+    final nextCase = allPublished[(idx + 1) % allPublished.length];
+    return InkWell(
+      onTap: () => context.go('/cases/${nextCase.slug}'),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [AppColors.navyDark, AppColors.navy],
+          ),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          border: Border.all(color: AppColors.sand.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.pick('NEXT DOCUMENTED CASE', 'الحالة السريرية التالية'),
+                    style: const TextStyle(
+                      color: AppColors.sand,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.pick(nextCase.titleEn, nextCase.titleAr),
+                    style: AppTypography.display(
+                      context,
+                      fontSize: ResponsiveLayout.isCompact(context) ? 18 : 24,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.sand,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                l10n.isArabic ? Icons.arrow_back : Icons.arrow_forward,
+                color: AppColors.navyDark,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

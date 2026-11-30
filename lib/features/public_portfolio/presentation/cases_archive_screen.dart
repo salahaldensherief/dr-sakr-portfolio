@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/editorial_reveal.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import 'public_portfolio_cubit.dart';
 import 'public_portfolio_state.dart';
@@ -23,6 +24,7 @@ class CasesArchiveScreen extends StatefulWidget {
 class _CasesArchiveScreenState extends State<CasesArchiveScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final TextEditingController _searchCtrl = TextEditingController();
+  bool _magazineListView = false;
 
   @override
   void initState() {
@@ -71,34 +73,93 @@ class _CasesArchiveScreenState extends State<CasesArchiveScreen> {
                       children: [
                         Container(
                           width: double.infinity,
-                          color: AppColors.navy,
-                          padding: EdgeInsetsDirectional.symmetric(
-                            vertical: isCompact ? AppSpacing.lg : AppSpacing.xl,
-                          ),
-                          child: ContentContainer(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.t('featured_eyebrow'),
-                                  style: const TextStyle(
-                                    color: AppColors.sand,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 1.5,
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpacing.xs),
-                                Text(
-                                  l10n.t('nav_cases'),
-                                  style: AppTypography.display(
-                                    context,
-                                    fontSize: isCompact ? 28 : 40,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: AlignmentDirectional.topStart,
+                              end: AlignmentDirectional.bottomEnd,
+                              colors: [AppColors.navyDark, AppColors.navy, AppColors.navyLight],
                             ),
+                            border: Border(bottom: BorderSide(color: AppColors.sand, width: 2)),
+                          ),
+                          child: Stack(
+                            children: [
+                              PositionedDirectional(
+                                top: -80,
+                                end: -60,
+                                child: IgnorePointer(
+                                  child: EditorialAmbientGlow(
+                                    size: 260,
+                                    color: AppColors.sand.withValues(alpha: 0.15),
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: EdgeInsetsDirectional.symmetric(
+                                  vertical: isCompact ? AppSpacing.lg : AppSpacing.xl,
+                                ),
+                                child: ContentContainer(
+                                  child: Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    crossAxisAlignment: WrapCrossAlignment.end,
+                                    spacing: AppSpacing.md,
+                                    runSpacing: AppSpacing.sm,
+                                    children: [
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Container(width: 20, height: 1.5, color: AppColors.sand),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                l10n.t('featured_eyebrow'),
+                                                style: const TextStyle(
+                                                  color: AppColors.sand,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700,
+                                                  letterSpacing: 1.6,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: AppSpacing.xs),
+                                          Text(
+                                            l10n.t('nav_cases'),
+                                            style: AppTypography.display(
+                                              context,
+                                              fontSize: isCompact ? 28 : 42,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsetsDirectional.symmetric(
+                                          horizontal: 14,
+                                          vertical: 8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.08),
+                                          borderRadius: BorderRadius.circular(24),
+                                          border: Border.all(
+                                            color: AppColors.sand.withValues(alpha: 0.5),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          '${filtered.length} / ${bundle.publishedCases.length} ${l10n.pick('Documented Cases', 'حالة موثقة')}',
+                                          style: const TextStyle(
+                                            color: AppColors.sandLight,
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         ContentContainer(
@@ -172,6 +233,24 @@ class _CasesArchiveScreenState extends State<CasesArchiveScreen> {
                                       }),
                                     ],
                                   ),
+                                  if (!isCompact)
+                                    SegmentedButton<bool>(
+                                      segments: [
+                                        ButtonSegment(
+                                          value: false,
+                                          icon: const Icon(Icons.grid_view_rounded, size: 17),
+                                          label: Text(l10n.pick('Grid', 'شبكة')),
+                                        ),
+                                        ButtonSegment(
+                                          value: true,
+                                          icon: const Icon(Icons.view_agenda_outlined, size: 17),
+                                          label: Text(l10n.pick('Editorial', 'مجلة')),
+                                        ),
+                                      ],
+                                      selected: {_magazineListView},
+                                      onSelectionChanged: (s) =>
+                                          setState(() => _magazineListView = s.first),
+                                    ),
                                 ],
                               ),
                               const SizedBox(height: AppSpacing.xl),
@@ -211,6 +290,26 @@ class _CasesArchiveScreenState extends State<CasesArchiveScreen> {
                               else
                                 LayoutBuilder(
                                   builder: (context, constraints) {
+                                    final useHorizontal =
+                                        _magazineListView && constraints.maxWidth >= 720;
+                                    if (useHorizontal) {
+                                      return Column(
+                                        children: filtered.asMap().entries.map((entry) {
+                                          return Padding(
+                                            padding: const EdgeInsetsDirectional.only(
+                                              bottom: AppSpacing.md,
+                                            ),
+                                            child: CaseCard(
+                                              clinicalCase: entry.value,
+                                              category: catMap[entry.value.categoryId],
+                                              indexNumber: entry.key + 1,
+                                              memoryMedia: bundle.memoryMediaLookup,
+                                              horizontal: true,
+                                            ),
+                                          );
+                                        }).toList(),
+                                      );
+                                    }
                                     final cols = constraints.maxWidth >= 1024
                                         ? 3
                                         : constraints.maxWidth >= 600
