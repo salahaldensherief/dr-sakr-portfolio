@@ -40,15 +40,15 @@ class SupabasePortfolioRepository implements PortfolioRepository {
   Future<PublicPortfolioBundle> loadPublicPortfolio() async {
     final results = await Future.wait([
       _client.from('doctor_profile').select().eq('id', 1).single(),
-      _client.from('doctor_credentials').select().eq('is_published', true).order('sort_order'),
+      _client.from('doctor_credentials').select().eq('is_published', true).order('sort_order', ascending: true),
       _client.from('site_settings').select().eq('id', 1).single(),
-      _client.from('site_sections').select().eq('is_visible', true).order('sort_order'),
-      _client.from('case_categories').select().eq('is_published', true).eq('is_archived', false).order('sort_order'),
-      _client.from('services').select().eq('is_published', true).eq('is_archived', false).order('sort_order'),
-      _client.from('published_cases').select().order('display_order'),
-      _client.from('published_case_stages').select().order('stage_order'),
-      _client.from('published_case_media').select().order('sort_order'),
-      _client.from('faqs').select().eq('is_published', true).order('sort_order'),
+      _client.from('site_sections').select().eq('is_visible', true).order('sort_order', ascending: true),
+      _client.from('case_categories').select().eq('is_published', true).eq('is_archived', false).order('sort_order', ascending: true),
+      _client.from('services').select().eq('is_published', true).eq('is_archived', false).order('sort_order', ascending: true),
+      _client.from('published_cases').select().order('display_order', ascending: true),
+      _client.from('published_case_stages').select().order('stage_order', ascending: true),
+      _client.from('published_case_media').select().order('sort_order', ascending: true),
+      _client.from('faqs').select().eq('is_published', true).order('sort_order', ascending: true),
     ]);
 
     final profileRow = results[0] as Map<String, dynamic>;
@@ -169,16 +169,16 @@ class SupabasePortfolioRepository implements PortfolioRepository {
   Future<AdminWorkspaceBundle> loadAdminWorkspace() async {
     final results = await Future.wait([
       _client.from('doctor_profile').select().eq('id', 1).single(),
-      _client.from('doctor_credentials').select().order('sort_order'),
+      _client.from('doctor_credentials').select().order('sort_order', ascending: true),
       _client.from('site_settings').select().eq('id', 1).single(),
-      _client.from('site_sections').select().order('sort_order'),
-      _client.from('case_categories').select().order('sort_order'),
-      _client.from('services').select().order('sort_order'),
-      _client.from('case_drafts').select().order('display_order'),
-      _client.from('case_stage_drafts').select().order('stage_order'),
-      _client.from('case_media_drafts').select('*, media_assets(*)').order('sort_order'),
+      _client.from('site_sections').select().order('sort_order', ascending: true),
+      _client.from('case_categories').select().order('sort_order', ascending: true),
+      _client.from('services').select().order('sort_order', ascending: true),
+      _client.from('case_drafts').select().order('display_order', ascending: true),
+      _client.from('case_stage_drafts').select().order('stage_order', ascending: true),
+      _client.from('case_media_drafts').select('*, media_assets(*)').order('sort_order', ascending: true),
       _client.from('media_assets').select().order('created_at', ascending: false),
-      _client.from('faqs').select().order('sort_order'),
+      _client.from('faqs').select().order('sort_order', ascending: true),
       _client.from('inquiries').select().order('created_at', ascending: false),
       _client.from('activity_logs').select().order('created_at', ascending: false).limit(30),
     ]);
