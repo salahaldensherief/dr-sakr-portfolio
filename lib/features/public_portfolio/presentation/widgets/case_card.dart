@@ -264,6 +264,23 @@ class _CaseCardState extends State<CaseCard> {
                     ],
                   ),
                 ),
+                AnimatedContainer(
+                  duration: animDuration,
+                  curve: const Cubic(0.22, 1.0, 0.36, 1.0),
+                  height: 2.5,
+                  width: double.infinity,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FractionallySizedBox(
+                    widthFactor: _hovered ? 1.0 : 0.0,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [AppColors.sand, AppColors.clinicalTeal],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

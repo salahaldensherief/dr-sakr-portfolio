@@ -292,8 +292,8 @@ class AdminOverviewView extends StatelessWidget {
                             child: Icon(icon, color: accent, size: 19),
                           ),
                           const Spacer(),
-                          Text(
-                            value,
+                          AnimatedStatNumber(
+                            value: int.tryParse(value) ?? 0,
                             style: const TextStyle(
                               color: AppColors.navy,
                               fontSize: 24,
@@ -331,8 +331,8 @@ class AdminOverviewView extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              value,
+                            AnimatedStatNumber(
+                              value: int.tryParse(value) ?? 0,
                               style: const TextStyle(
                                 color: AppColors.navy,
                                 fontSize: 26,

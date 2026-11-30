@@ -99,10 +99,21 @@ class AboutCredentialsSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        ...profile.credentials.map(
-          (cred) => Padding(
-            padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
-            child: Container(
+        ...profile.credentials.asMap().entries.map(
+          (entry) => EditorialReveal(
+            delay: Duration(milliseconds: entry.key * 75),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+              child: _buildCredentialCard(l10n, entry.value),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCredentialCard(AppLocalizations l10n, DoctorCredential cred) {
+    return Container(
               padding: const EdgeInsetsDirectional.all(AppSpacing.md),
               decoration: BoxDecoration(
                 color: AppColors.background,
@@ -179,10 +190,6 @@ class AboutCredentialsSection extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 
@@ -190,7 +197,9 @@ class AboutCredentialsSection extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
-        child: Container(
+        child: EditorialTiltFrame(
+          maxTiltRadians: 0.03,
+          child: Container(
           decoration: BoxDecoration(
             color: AppColors.sandSoft,
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
@@ -227,6 +236,7 @@ class AboutCredentialsSection extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -24,14 +24,32 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0.0);
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final GlobalKey _aboutKey = GlobalKey();
   final GlobalKey _servicesKey = GlobalKey();
   final GlobalKey _contactKey = GlobalKey();
 
   @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final max = _scrollController.position.maxScrollExtent;
+    final next = max <= 0 ? 0.0 : (_scrollController.offset / max).clamp(0.0, 1.0);
+    if ((next - _scrollProgress.value).abs() > 0.005) {
+      _scrollProgress.value = next;
+    }
+  }
+
+  @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _scrollProgress.dispose();
     super.dispose();
   }
 
@@ -160,6 +178,31 @@ class _HomeScreenState extends State<HomeScreen> {
                   onAreasTap: () => _scrollTo(_servicesKey),
                   onContactTap: () => _scrollTo(_contactKey),
                   onOpenDrawer: () => _scaffoldKey.currentState?.openEndDrawer(),
+                ),
+                ValueListenableBuilder<double>(
+                  valueListenable: _scrollProgress,
+                  builder: (context, progress, _) {
+                    return SizedBox(
+                      height: 2.5,
+                      width: double.infinity,
+                      child: ColoredBox(
+                        color: AppColors.border.withValues(alpha: 0.45),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: FractionallySizedBox(
+                            widthFactor: progress,
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [AppColors.sand, AppColors.clinicalTeal],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
                 Expanded(
                   child: RefreshIndicator(

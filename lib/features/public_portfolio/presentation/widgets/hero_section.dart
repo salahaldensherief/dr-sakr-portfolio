@@ -56,18 +56,9 @@ class HeroSection extends StatelessWidget {
             top: -120,
             end: -80,
             child: IgnorePointer(
-              child: Container(
-                width: isCompact ? 260 : 440,
-                height: isCompact ? 260 : 440,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppColors.sand.withValues(alpha: 0.16),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
+              child: EditorialAmbientGlow(
+                size: isCompact ? 260 : 440,
+                color: AppColors.sand.withValues(alpha: 0.17),
               ),
             ),
           ),
@@ -75,18 +66,10 @@ class HeroSection extends StatelessWidget {
             bottom: -140,
             start: -90,
             child: IgnorePointer(
-              child: Container(
-                width: isCompact ? 220 : 380,
-                height: isCompact ? 220 : 380,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppColors.clinicalTeal.withValues(alpha: 0.14),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
+              child: EditorialAmbientGlow(
+                size: isCompact ? 220 : 380,
+                color: AppColors.clinicalTeal.withValues(alpha: 0.15),
+                duration: const Duration(seconds: 8),
               ),
             ),
           ),
@@ -215,19 +198,21 @@ class HeroSection extends StatelessWidget {
         ? l10n.pick(sectionCopy!.subtitleEn, sectionCopy!.subtitleAr)
         : l10n.pick(profile.bioEn, profile.bioAr);
 
-    final primaryBtn = FilledButton.icon(
-      style: FilledButton.styleFrom(
-        backgroundColor: AppColors.sand,
-        foregroundColor: AppColors.navyDark,
-        minimumSize: Size(isCompact ? double.infinity : 170, AppSpacing.minTouchTarget),
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 22, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-      ),
-      onPressed: () => context.go('/cases'),
-      icon: const Icon(Icons.collections_bookmark_outlined, size: 18),
-      label: Text(
-        l10n.t('hero_cta_cases'),
-        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+    final primaryBtn = EditorialGoldShimmer(
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.sand,
+          foregroundColor: AppColors.navyDark,
+          minimumSize: Size(isCompact ? double.infinity : 170, AppSpacing.minTouchTarget),
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 22, vertical: 14),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        ),
+        onPressed: () => context.go('/cases'),
+        icon: const Icon(Icons.collections_bookmark_outlined, size: 18),
+        label: Text(
+          l10n.t('hero_cta_cases'),
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        ),
       ),
     );
 
@@ -392,7 +377,8 @@ class HeroSection extends StatelessWidget {
         alignment: AlignmentDirectional.centerEnd,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Stack(
+          child: EditorialTiltFrame(
+            child: Stack(
             clipBehavior: Clip.none,
             children: [
               PositionedDirectional(
@@ -438,6 +424,7 @@ class HeroSection extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
