@@ -1,12 +1,12 @@
 {
-    "name": "portfolio",
-    "short_name": "portfolio",
+    "name": "Dr. Muhammad Magdy Sakr | Dental Portfolio",
+    "short_name": "Dr. Sakr Dental",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F6F7F9",
+    "theme_color": "#0A3161",
+    "description": "Clinical dental portfolio of Dr. Muhammad Magdy Sakr.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
