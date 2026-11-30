@@ -111,20 +111,37 @@ class _CaseCardState extends State<CaseCard> {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.navy.withValues(alpha: 0.90),
+                              color: AppColors.navyDark.withValues(alpha: 0.90),
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: AppColors.sand.withValues(alpha: 0.5)),
+                              border: Border.all(color: AppColors.sand.withValues(alpha: 0.65)),
                             ),
                             child: Text(
                               catName,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppColors.sandLight,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
                         ),
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                stops: const [0.62, 1.0],
+                                colors: [
+                                  Colors.transparent,
+                                  AppColors.navyDark.withValues(alpha: 0.34),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                       PositionedDirectional(
                         bottom: 10,
                         end: 10,

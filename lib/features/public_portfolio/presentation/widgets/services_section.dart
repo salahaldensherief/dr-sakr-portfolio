@@ -39,14 +39,21 @@ class ServicesSection extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    l10n.t('areas_eyebrow'),
-                    style: const TextStyle(
-                      color: AppColors.clinicalTeal,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.8,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(width: 20, height: 1.5, color: AppColors.sand),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.t('areas_eyebrow'),
+                        style: const TextStyle(
+                          color: AppColors.clinicalTeal,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.8,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(

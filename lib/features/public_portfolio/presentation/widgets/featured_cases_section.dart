@@ -53,14 +53,21 @@ class FeaturedCasesSection extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l10n.t('featured_eyebrow'),
-                        style: const TextStyle(
-                          color: AppColors.clinicalTeal,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.5,
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(width: 20, height: 1.5, color: AppColors.sand),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.t('featured_eyebrow'),
+                            style: const TextStyle(
+                              color: AppColors.clinicalTeal,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.6,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(

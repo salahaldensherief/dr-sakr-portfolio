@@ -45,10 +45,10 @@ class HeroSection extends StatelessWidget {
           colors: [
             AppColors.navyDark,
             AppColors.navy,
-            Color(0xFF0E396D),
+            AppColors.navyLight,
           ],
         ),
-        border: Border(bottom: BorderSide(color: AppColors.sand, width: 2.5)),
+        border: Border(bottom: BorderSide(color: AppColors.sand, width: 2)),
       ),
       child: Stack(
         children: [
@@ -63,7 +63,26 @@ class HeroSection extends StatelessWidget {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      AppColors.sand.withValues(alpha: 0.14),
+                      AppColors.sand.withValues(alpha: 0.16),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            bottom: -140,
+            start: -90,
+            child: IgnorePointer(
+              child: Container(
+                width: isCompact ? 220 : 380,
+                height: isCompact ? 220 : 380,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      AppColors.clinicalTeal.withValues(alpha: 0.14),
                       Colors.transparent,
                     ],
                   ),
