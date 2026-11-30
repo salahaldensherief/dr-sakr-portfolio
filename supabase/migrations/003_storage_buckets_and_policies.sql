@@ -22,14 +22,15 @@ create policy "staff_write_private_media"
 create policy "staff_update_private_media"
   on storage.objects for update
   to authenticated
-  using (bucket_id = 'portfolio-private' and public.is_editor_or_admin());
+  using (bucket_id = 'portfolio-private' and public.is_editor_or_admin())
+  with check (bucket_id = 'portfolio-private' and public.is_editor_or_admin());
 
 create policy "staff_delete_private_media"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'portfolio-private' and public.is_editor_or_admin());
 
--- Public bucket: anyone can read promoted published assets; only active staff can write/delete
+-- Public bucket: anyone can read promoted published assets; only active staff can write/update/delete
 create policy "public_read_published_media_bucket"
   on storage.objects for select
   to anon, authenticated
@@ -38,6 +39,12 @@ create policy "public_read_published_media_bucket"
 create policy "staff_write_public_media_bucket"
   on storage.objects for insert
   to authenticated
+  with check (bucket_id = 'portfolio-public' and public.is_editor_or_admin());
+
+create policy "staff_update_public_media_bucket"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'portfolio-public' and public.is_editor_or_admin())
   with check (bucket_id = 'portfolio-public' and public.is_editor_or_admin());
 
 create policy "staff_delete_public_media_bucket"

@@ -64,7 +64,7 @@ alter table public.activity_logs enable row level security;
 create policy "admin_users_read_self_or_admin"
   on public.admin_users for select
   to authenticated
-  using (user_id = auth.uid() or public.is_admin());
+  using (user_id = (select auth.uid()) or public.is_admin());
 
 create policy "admin_users_manage_admin_only"
   on public.admin_users for all
@@ -417,6 +417,15 @@ begin
 end;
 $$;
 
+-- Restrict SECURITY DEFINER RPC execution explicitly (Postgres grants EXECUTE to PUBLIC by default)
+revoke execute on function public.is_admin() from public;
+revoke execute on function public.is_editor_or_admin() from public;
+revoke execute on function public.submit_public_inquiry(text, text, text, text, text) from public;
+revoke execute on function public.publish_case(uuid) from public, anon;
+revoke execute on function public.unpublish_case(uuid, text) from public, anon;
+
+grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.is_editor_or_admin() to anon, authenticated;
 grant execute on function public.submit_public_inquiry(text, text, text, text, text) to anon, authenticated;
 grant execute on function public.publish_case(uuid) to authenticated;
 grant execute on function public.unpublish_case(uuid, text) to authenticated;

@@ -48,24 +48,50 @@ CustomTransitionPage<void> _smoothPage(GoRouterState state, Widget child) {
 class AppRouter {
   final GoRouter router;
 
+  /// Pure, open-redirect-safe route guard for `/admin/*` protected routes.
+  static String? evaluateAdminRedirect({
+    required Uri uri,
+    required bool isAuthenticated,
+  }) {
+    final loc = uri.path;
+    final isAdminRoute = loc == '/admin' || loc.startsWith('/admin/');
+    final isLoginRoute = loc == '/admin/login';
+
+    if (isAdminRoute && !isLoginRoute && !isAuthenticated) {
+      if (loc == '/admin') return '/admin/login';
+      return Uri(
+        path: '/admin/login',
+        queryParameters: {'from': loc},
+      ).toString();
+    }
+
+    if (isLoginRoute && isAuthenticated) {
+      final rawFrom = uri.queryParameters['from'];
+      if (rawFrom != null && _isSafeAdminReturnPath(rawFrom)) {
+        return rawFrom;
+      }
+      return '/admin';
+    }
+
+    return null;
+  }
+
+  static bool _isSafeAdminReturnPath(String path) {
+    if (!path.startsWith('/admin')) return false;
+    if (path.startsWith('//')) return false;
+    if (path == '/admin/login' || path.startsWith('/admin/login/')) return false;
+    if (path.contains('://')) return false;
+    return true;
+  }
+
   AppRouter({required AuthCubit authCubit})
       : router = GoRouter(
           initialLocation: '/',
           refreshListenable: authCubit.routerRefreshNotifier,
-          redirect: (context, state) {
-            final loc = state.matchedLocation;
-            final isAdminRoute = loc.startsWith('/admin');
-            final isLoginRoute = loc == '/admin/login';
-            final isAuthed = authCubit.state.isAuthenticated;
-
-            if (isAdminRoute && !isLoginRoute && !isAuthed) {
-              return '/admin/login';
-            }
-            if (isLoginRoute && isAuthed) {
-              return '/admin';
-            }
-            return null;
-          },
+          redirect: (context, state) => evaluateAdminRedirect(
+            uri: state.uri,
+            isAuthenticated: authCubit.state.isAuthenticated,
+          ),
           errorBuilder: (context, state) => const HomeScreen(),
           routes: [
             // Public Portfolio Routes

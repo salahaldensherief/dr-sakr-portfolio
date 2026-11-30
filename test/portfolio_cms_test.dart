@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:portfolio/core/routing/app_router.dart';
 import 'package:portfolio/data/repositories/auth_repository_impl.dart';
 import 'package:portfolio/data/repositories/local_portfolio_repository.dart';
 import 'package:portfolio/domain/entities/clinical_case.dart';
@@ -159,6 +160,58 @@ void main() {
 
       await auth.signOut();
       expect(auth.currentSession, isNull);
+    });
+
+    test('Protected admin route guard redirects unauthenticated users and blocks open redirects', () {
+      // Public routes are always accessible
+      expect(
+        AppRouter.evaluateAdminRedirect(uri: Uri.parse('/'), isAuthenticated: false),
+        isNull,
+      );
+      expect(
+        AppRouter.evaluateAdminRedirect(uri: Uri.parse('/cases/some-slug'), isAuthenticated: false),
+        isNull,
+      );
+
+      // Unauthenticated access to /admin redirects to /admin/login
+      expect(
+        AppRouter.evaluateAdminRedirect(uri: Uri.parse('/admin'), isAuthenticated: false),
+        '/admin/login',
+      );
+
+      // Unauthenticated deep link preserves safe ?from= target
+      expect(
+        AppRouter.evaluateAdminRedirect(
+          uri: Uri.parse('/admin/cases/case-rest-07'),
+          isAuthenticated: false,
+        ),
+        '/admin/login?from=%2Fadmin%2Fcases%2Fcase-rest-07',
+      );
+
+      // Authenticated user on /admin/login returns to safe ?from= target
+      expect(
+        AppRouter.evaluateAdminRedirect(
+          uri: Uri.parse('/admin/login?from=%2Fadmin%2Fcases%2Fcase-rest-07'),
+          isAuthenticated: true,
+        ),
+        '/admin/cases/case-rest-07',
+      );
+
+      // Open-redirect attempts fall back safely to /admin
+      expect(
+        AppRouter.evaluateAdminRedirect(
+          uri: Uri.parse('/admin/login?from=https%3A%2F%2Fevil.example'),
+          isAuthenticated: true,
+        ),
+        '/admin',
+      );
+      expect(
+        AppRouter.evaluateAdminRedirect(
+          uri: Uri.parse('/admin/login?from=%2F%2Fevil.example'),
+          isAuthenticated: true,
+        ),
+        '/admin',
+      );
     });
   });
 }

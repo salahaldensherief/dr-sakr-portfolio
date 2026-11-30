@@ -22,6 +22,7 @@ Future<void> main() async {
     final client = Supabase.instance.client;
     portfolioRepository = SupabasePortfolioRepository(client);
     authRepository = SupabaseAuthRepository(client);
+    await authRepository.restoreSession();
   } else {
     portfolioRepository = LocalPortfolioRepository();
     authRepository = LocalPreviewAuthRepository();
