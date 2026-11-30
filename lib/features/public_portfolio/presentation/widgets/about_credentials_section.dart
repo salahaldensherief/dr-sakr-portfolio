@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/editorial_reveal.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../core/widgets/smart_media_image.dart';
 import '../../../../domain/entities/doctor_profile.dart';
@@ -68,14 +70,15 @@ class AboutCredentialsSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          sectionCopy != null
-              ? l10n.pick(sectionCopy!.titleEn, sectionCopy!.titleAr)
-              : l10n.t('about_title'),
-          style: TextStyle(
-            color: AppColors.navy,
-            fontSize: ResponsiveLayout.isCompact(context) ? 24 : 32,
-            fontWeight: FontWeight.w800,
+        EditorialReveal(
+          child: Text(
+            sectionCopy != null
+                ? l10n.pick(sectionCopy!.titleEn, sectionCopy!.titleAr)
+                : l10n.t('about_title'),
+            style: AppTypography.display(
+              context,
+              fontSize: ResponsiveLayout.isCompact(context) ? 26 : 36,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),

@@ -3,6 +3,39 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 import 'app_spacing.dart';
 
+/// Editorial typography pairing:
+/// - English Display Headlines: Playfair Display (high-contrast luxury editorial serif)
+/// - English UI/Body: Plus Jakarta Sans (crisp geometric clarity)
+/// - Arabic Display & Body: Cairo (modern architectural Arabic geometry)
+class AppTypography {
+  AppTypography._();
+
+  static TextStyle display(
+    BuildContext context, {
+    required double fontSize,
+    Color color = AppColors.navy,
+    FontWeight fontWeight = FontWeight.w700,
+    double height = 1.15,
+  }) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    if (isArabic) {
+      return GoogleFonts.cairo(
+        fontSize: fontSize,
+        fontWeight: FontWeight.w800,
+        color: color,
+        height: height + 0.08,
+      );
+    }
+    return GoogleFonts.playfairDisplay(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+      letterSpacing: -0.4,
+    );
+  }
+}
+
 class AppTheme {
   AppTheme._();
 
@@ -85,9 +118,9 @@ class AppTheme {
         selectedColor: AppColors.navy,
         side: const BorderSide(color: AppColors.border),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+          borderRadius: BorderRadius.circular(20),
         ),
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 14, vertical: 8),
       ),
     );
   }

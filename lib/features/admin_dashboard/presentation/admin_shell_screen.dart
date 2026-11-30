@@ -7,6 +7,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_confirm_dialog.dart';
 import '../../../core/widgets/responsive_layout.dart';
+import '../../../domain/entities/clinical_case.dart';
+import '../../../domain/entities/site_settings.dart';
 import 'admin_cubit.dart';
 import 'admin_state.dart';
 import 'auth_cubit.dart';
@@ -240,43 +242,71 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
           ),
           const Divider(color: Colors.white12),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.sm,
-              ),
-              children: AdminShellScreen.navItems.map((item) {
-                final selected = item.route == '/admin'
-                    ? widget.currentPath == '/admin'
-                    : widget.currentPath.startsWith(item.route);
-                return Padding(
-                  padding: const EdgeInsetsDirectional.only(bottom: 4),
-                  child: ListTile(
-                    selected: selected,
-                    selectedTileColor: Colors.white.withValues(alpha: 0.14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                    ),
-                    leading: Icon(
-                      item.icon,
-                      color: selected ? AppColors.sandLight : Colors.white70,
-                      size: 20,
-                    ),
-                    title: Text(
-                      l10n.t(item.labelKey),
-                      style: TextStyle(
-                        color: selected ? Colors.white : Colors.white70,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                        fontSize: 14,
-                      ),
-                    ),
-                    onTap: () {
-                      if (isDrawer) Navigator.of(context).pop();
-                      context.go(item.route);
-                    },
+            child: BlocBuilder<AdminCubit, AdminState>(
+              buildWhen: (p, c) => p.workspace != c.workspace,
+              builder: (context, state) {
+                final ws = state.workspace;
+                final draftBadge = ws?.draftCases.where((c) => c.status == CaseStatus.draft).length ?? 0;
+                final inquiryBadge = ws?.inquiries.where((i) => i.status == InquiryStatus.newInquiry).length ?? 0;
+                return ListView(
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.sm,
                   ),
+                  children: AdminShellScreen.navItems.map((item) {
+                    final selected = item.route == '/admin'
+                        ? widget.currentPath == '/admin'
+                        : widget.currentPath.startsWith(item.route);
+                    final count = item.route == '/admin/cases'
+                        ? draftBadge
+                        : (item.route == '/admin/inquiries' ? inquiryBadge : 0);
+                    return Padding(
+                      padding: const EdgeInsetsDirectional.only(bottom: 4),
+                      child: ListTile(
+                        selected: selected,
+                        selectedTileColor: Colors.white.withValues(alpha: 0.14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                        ),
+                        leading: Icon(
+                          item.icon,
+                          color: selected ? AppColors.sandLight : Colors.white70,
+                          size: 20,
+                        ),
+                        title: Text(
+                          l10n.t(item.labelKey),
+                          style: TextStyle(
+                            color: selected ? Colors.white : Colors.white70,
+                            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                            fontSize: 14,
+                          ),
+                        ),
+                        trailing: count > 0
+                            ? Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: AppColors.sand,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  '$count',
+                                  style: const TextStyle(
+                                    color: AppColors.navyDark,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              )
+                            : null,
+                        onTap: () {
+                          if (isDrawer) Navigator.of(context).pop();
+                          context.go(item.route);
+                        },
+                      ),
+                    );
+                  }).toList(),
                 );
-              }).toList(),
+              },
             ),
           ),
           const Divider(color: Colors.white12),

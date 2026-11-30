@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/admin_dashboard/presentation/admin_case_editor_view.dart';
 import '../../features/admin_dashboard/presentation/admin_cases_list_view.dart';
@@ -16,8 +17,34 @@ import '../../features/public_portfolio/presentation/case_detail_screen.dart';
 import '../../features/public_portfolio/presentation/cases_archive_screen.dart';
 import '../../features/public_portfolio/presentation/home_screen.dart';
 
+CustomTransitionPage<void> _smoothPage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 280),
+    reverseTransitionDuration: const Duration(milliseconds: 220),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (MediaQuery.disableAnimationsOf(context)) return child;
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: const Cubic(0.22, 1.0, 0.36, 1.0),
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.018),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 /// Singleton GoRouter configuration separating public portfolio routes and
-/// guarded administrator routes with defensive deep-link handling.
+/// guarded administrator routes with smooth cross-fade page transitions.
 class AppRouter {
   final GoRouter router;
 
@@ -44,25 +71,27 @@ class AppRouter {
             // Public Portfolio Routes
             GoRoute(
               path: '/',
-              builder: (context, state) => const HomeScreen(),
+              pageBuilder: (context, state) => _smoothPage(state, const HomeScreen()),
             ),
             GoRoute(
               path: '/cases',
-              builder: (context, state) => const CasesArchiveScreen(),
+              pageBuilder: (context, state) => _smoothPage(state, const CasesArchiveScreen()),
             ),
             GoRoute(
               path: '/cases/:slug',
-              builder: (context, state) {
+              pageBuilder: (context, state) {
                 final slug = state.pathParameters['slug'] ?? '';
-                if (slug.trim().isEmpty) return const CasesArchiveScreen();
-                return CaseDetailScreen(slug: slug);
+                if (slug.trim().isEmpty) {
+                  return _smoothPage(state, const CasesArchiveScreen());
+                }
+                return _smoothPage(state, CaseDetailScreen(slug: slug));
               },
             ),
 
             // Admin Auth Route
             GoRoute(
               path: '/admin/login',
-              builder: (context, state) => const AdminLoginScreen(),
+              pageBuilder: (context, state) => _smoothPage(state, const AdminLoginScreen()),
             ),
 
             // Guarded Admin Dashboard Shell Routes
@@ -74,46 +103,46 @@ class AppRouter {
               routes: [
                 GoRoute(
                   path: '/admin',
-                  builder: (context, state) => const AdminOverviewView(),
+                  pageBuilder: (context, state) => _smoothPage(state, const AdminOverviewView()),
                 ),
                 GoRoute(
                   path: '/admin/cases',
-                  builder: (context, state) => const AdminCasesListView(),
+                  pageBuilder: (context, state) => _smoothPage(state, const AdminCasesListView()),
                 ),
                 GoRoute(
                   path: '/admin/cases/:id',
-                  builder: (context, state) {
+                  pageBuilder: (context, state) {
                     final id = state.pathParameters['id'] ?? 'new';
-                    return AdminCaseEditorView(caseId: id);
+                    return _smoothPage(state, AdminCaseEditorView(caseId: id));
                   },
                 ),
                 GoRoute(
                   path: '/admin/media',
-                  builder: (context, state) => const AdminMediaView(),
+                  pageBuilder: (context, state) => _smoothPage(state, const AdminMediaView()),
                 ),
                 GoRoute(
                   path: '/admin/profile',
-                  builder: (context, state) => const AdminProfileView(),
+                  pageBuilder: (context, state) => _smoothPage(state, const AdminProfileView()),
                 ),
                 GoRoute(
                   path: '/admin/sections',
-                  builder: (context, state) => const AdminSectionsView(),
+                  pageBuilder: (context, state) => _smoothPage(state, const AdminSectionsView()),
                 ),
                 GoRoute(
                   path: '/admin/services',
-                  builder: (context, state) => const AdminServicesView(),
+                  pageBuilder: (context, state) => _smoothPage(state, const AdminServicesView()),
                 ),
                 GoRoute(
                   path: '/admin/contact',
-                  builder: (context, state) => const AdminContactFaqView(),
+                  pageBuilder: (context, state) => _smoothPage(state, const AdminContactFaqView()),
                 ),
                 GoRoute(
                   path: '/admin/inquiries',
-                  builder: (context, state) => const AdminInquiriesView(),
+                  pageBuilder: (context, state) => _smoothPage(state, const AdminInquiriesView()),
                 ),
                 GoRoute(
                   path: '/admin/settings',
-                  builder: (context, state) => const AdminSettingsView(),
+                  pageBuilder: (context, state) => _smoothPage(state, const AdminSettingsView()),
                 ),
               ],
             ),

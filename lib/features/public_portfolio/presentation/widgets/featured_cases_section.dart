@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../domain/entities/case_category.dart';
@@ -64,10 +65,9 @@ class FeaturedCasesSection extends StatelessWidget {
                       sectionCopy != null
                           ? l10n.pick(sectionCopy!.titleEn, sectionCopy!.titleAr)
                           : l10n.t('featured_title'),
-                      style: TextStyle(
-                        color: AppColors.navy,
-                        fontSize: isCompact ? 24 : 32,
-                        fontWeight: FontWeight.w800,
+                      style: AppTypography.display(
+                        context,
+                        fontSize: isCompact ? 26 : 36,
                       ),
                     ),
                   ],
