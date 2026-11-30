@@ -103,6 +103,13 @@ class SupabasePortfolioRepository implements PortfolioRepository {
       services: srvRows.map(_mapService).toList(),
       publishedCases: caseRows.map((row) {
         final id = row['id'] as String;
+        final caseMedia = mediaByCase[id] ?? const <CaseMediaItem>[];
+        final coverPath = _publicUrl(row['cover_public_path'] as String?);
+        final clinicalPhotos = caseMedia
+            .where((m) => m.mediaType == ClinicalMediaType.clinicalPhoto)
+            .toList();
+        final isComparable =
+            clinicalPhotos.length >= 2 && coverPath == clinicalPhotos.last.pathOrUrl;
         return ClinicalCase(
           id: id,
           slug: row['slug'] as String,
@@ -121,9 +128,11 @@ class SupabasePortfolioRepository implements PortfolioRepository {
           followUpEn: row['follow_up_en'] as String? ?? '',
           followUpAr: row['follow_up_ar'] as String? ?? '',
           tags: (row['tags'] as List?)?.cast<String>() ?? const [],
-          coverImagePath: _publicUrl(row['cover_public_path'] as String?),
+          coverImagePath: coverPath,
+          beforeComparePath: isComparable ? clinicalPhotos.first.pathOrUrl : null,
+          afterComparePath: isComparable ? clinicalPhotos.last.pathOrUrl : null,
           stages: stagesByCase[id] ?? const [],
-          media: mediaByCase[id] ?? const [],
+          media: caseMedia,
           isFeatured: row['is_featured'] as bool? ?? false,
           displayOrder: (row['display_order'] as num?)?.toInt() ?? 0,
           piiCleared: true,
