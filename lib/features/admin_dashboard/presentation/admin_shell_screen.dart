@@ -140,36 +140,37 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
                               icon: const Icon(Icons.menu, color: AppColors.navy),
                               onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                             ),
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Flexible(
-                                  child: Container(
-                                    padding: const EdgeInsetsDirectional.symmetric(
-                                      horizontal: 10,
-                                      vertical: 5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isCloud ? AppColors.successSoft : AppColors.infoSoft,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      isCloud
-                                          ? l10n.t('admin_supabase_badge')
-                                          : l10n.t('admin_local_badge'),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: isCloud ? AppColors.success : AppColors.navy,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 12,
+                          if (!isCloud)
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Flexible(
+                                    child: Container(
+                                      padding: const EdgeInsetsDirectional.symmetric(
+                                        horizontal: 10,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.infoSoft,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        l10n.t('admin_local_badge'),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: AppColors.navy,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 12,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
+                                ],
+                              ),
+                            )
+                          else
+                            const Spacer(),
                           const SizedBox(width: AppSpacing.xs),
                           if (isDesktop)
                             OutlinedButton.icon(

@@ -121,27 +121,25 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                 height: 1.5,
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.md),
-                            Container(
-                              padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
-                              decoration: BoxDecoration(
-                                color: isCloud ? AppColors.successSoft : AppColors.infoSoft,
-                                borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    isCloud
-                                        ? l10n.t('admin_supabase_badge')
-                                        : l10n.t('admin_local_badge'),
-                                    style: TextStyle(
-                                      color: isCloud ? AppColors.success : AppColors.navy,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 12,
+                            if (!isCloud) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              Container(
+                                padding: const EdgeInsetsDirectional.all(AppSpacing.sm),
+                                decoration: BoxDecoration(
+                                  color: AppColors.infoSoft,
+                                  borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.t('admin_local_badge'),
+                                      style: const TextStyle(
+                                        color: AppColors.navy,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12,
+                                      ),
                                     ),
-                                  ),
-                                  if (!isCloud) ...[
                                     const SizedBox(height: 4),
                                     Text(
                                       l10n.t('admin_local_hint'),
@@ -151,9 +149,9 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                       ),
                                     ),
                                   ],
-                                ],
+                                ),
                               ),
-                            ),
+                            ],
                             if (state.errorMessage != null) ...[
                               const SizedBox(height: AppSpacing.md),
                               Container(
