@@ -185,7 +185,7 @@ class SupabasePortfolioRepository implements PortfolioRepository {
       _client.from('services').select().order('sort_order', ascending: true),
       _client.from('case_drafts').select().order('display_order', ascending: true),
       _client.from('case_stage_drafts').select().order('stage_order', ascending: true),
-      _client.from('case_media_drafts').select('*, media_assets(*)').order('sort_order', ascending: true),
+      _client.from('case_media_drafts').select().order('sort_order', ascending: true),
       _client.from('media_assets').select().order('created_at', ascending: false),
       _client.from('faqs').select().order('sort_order', ascending: true),
       _client.from('inquiries').select().order('created_at', ascending: false),
@@ -221,18 +221,29 @@ class SupabasePortfolioRepository implements PortfolioRepository {
           );
     }
 
+    final assetById = <String, Map<String, dynamic>>{
+      for (final a in assetRows) a['id'] as String: a,
+    };
+
+    String resolveAssetPath(Map<String, dynamic>? asset) {
+      if (asset == null) return '';
+      final pub = asset['public_storage_path'] as String?;
+      if (pub != null && pub.isNotEmpty) return _publicUrl(pub);
+      final priv = asset['private_storage_path'] as String?;
+      if (priv != null && priv.isNotEmpty) return _publicUrl(priv);
+      return '';
+    }
+
     final mediaByCase = <String, List<CaseMediaItem>>{};
     for (final m in mediaDraftRows) {
       final cid = m['case_id'] as String;
-      final asset = m['media_assets'] as Map<String, dynamic>?;
-      final path = (asset?['public_storage_path'] as String?) ??
-          (asset?['private_storage_path'] as String?) ??
-          '';
+      final mediaId = m['media_id'] as String;
+      final asset = assetById[mediaId];
       mediaByCase.putIfAbsent(cid, () => []).add(
             CaseMediaItem(
               id: m['id'] as String,
-              mediaAssetId: m['media_id'] as String,
-              pathOrUrl: _publicUrl(path),
+              mediaAssetId: mediaId,
+              pathOrUrl: resolveAssetPath(asset),
               mediaType: _parseMediaType(m['media_type'] as String?),
               stageLabelEn: m['stage_label_en'] as String? ?? '',
               stageLabelAr: m['stage_label_ar'] as String? ?? '',
@@ -251,6 +262,8 @@ class SupabasePortfolioRepository implements PortfolioRepository {
       services: srvRows.map(_mapService).toList(),
       draftCases: draftRows.map((r) {
         final id = r['id'] as String;
+        final coverMediaId = r['cover_media_id'] as String?;
+        final resolvedCover = coverMediaId != null ? resolveAssetPath(assetById[coverMediaId]) : '';
         return ClinicalCase(
           id: id,
           slug: r['slug'] as String,
@@ -269,7 +282,9 @@ class SupabasePortfolioRepository implements PortfolioRepository {
           followUpEn: r['follow_up_en'] as String? ?? '',
           followUpAr: r['follow_up_ar'] as String? ?? '',
           tags: (r['tags'] as List?)?.cast<String>() ?? const [],
-          coverImagePath: mediaByCase[id]?.firstOrNull?.pathOrUrl ?? '',
+          coverImagePath: resolvedCover.isNotEmpty
+              ? resolvedCover
+              : (mediaByCase[id]?.firstOrNull?.pathOrUrl ?? ''),
           stages: stagesByCase[id] ?? const [],
           media: mediaByCase[id] ?? const [],
           isFeatured: r['is_featured'] as bool? ?? false,
@@ -481,6 +496,10 @@ class SupabasePortfolioRepository implements PortfolioRepository {
       'internal_notes': draft.internalNotes,
       'pii_cleared': draft.piiCleared,
       'permission_confirmed': draft.permissionConfirmed,
+      if (draft.permissionConfirmed) 'permission_confirmed_by': _client.auth.currentUser?.id,
+      if (draft.permissionConfirmed) 'permission_confirmed_at': DateTime.now().toIso8601String(),
+      if (draft.media.isNotEmpty) 'cover_media_id': draft.media.last.mediaAssetId,
+      'updated_by': _client.auth.currentUser?.id,
       'updated_at': DateTime.now().toIso8601String(),
     };
     final row = await _client.from('case_drafts').upsert(payload).select().single();
@@ -498,6 +517,26 @@ class SupabasePortfolioRepository implements PortfolioRepository {
                     'title_ar': s.titleAr,
                     'notes_en': s.notesEn,
                     'notes_ar': s.notesAr,
+                  },
+                )
+                .toList(),
+          );
+    }
+
+    await _client.from('case_media_drafts').delete().eq('case_id', savedId);
+    if (draft.media.isNotEmpty) {
+      await _client.from('case_media_drafts').insert(
+            draft.media
+                .map(
+                  (m) => {
+                    'case_id': savedId,
+                    'media_id': m.mediaAssetId,
+                    'media_type': _serializeMediaType(m.mediaType),
+                    'stage_label_en': m.stageLabelEn,
+                    'stage_label_ar': m.stageLabelAr,
+                    'caption_en': m.captionEn,
+                    'caption_ar': m.captionAr,
+                    'sort_order': m.sortOrder,
                   },
                 )
                 .toList(),
@@ -721,6 +760,14 @@ class SupabasePortfolioRepository implements PortfolioRepository {
         'negative_radiograph' => ClinicalMediaType.negativeRadiograph,
         'extracted_tooth' => ClinicalMediaType.extractedTooth,
         _ => ClinicalMediaType.clinicalPhoto,
+      };
+
+  String _serializeMediaType(ClinicalMediaType type) => switch (type) {
+        ClinicalMediaType.radiograph => 'radiograph',
+        ClinicalMediaType.cbct => 'cbct',
+        ClinicalMediaType.negativeRadiograph => 'negative_radiograph',
+        ClinicalMediaType.extractedTooth => 'extracted_tooth',
+        ClinicalMediaType.clinicalPhoto => 'clinical_photo',
       };
 
   CredentialType _parseCredentialType(String? s) => switch (s) {

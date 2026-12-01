@@ -5,7 +5,9 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/locale_cubit.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_confirm_dialog.dart';
+import '../../public_portfolio/presentation/public_portfolio_state.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../domain/entities/clinical_case.dart';
 import '../../../domain/entities/site_settings.dart';
@@ -196,7 +198,53 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
                         ],
                       ),
                     ),
-                    Expanded(child: widget.child),
+                    Expanded(
+                      child: BlocBuilder<AdminCubit, AdminState>(
+                        buildWhen: (p, c) =>
+                            (p.workspace == null) != (c.workspace == null) ||
+                            p.status != c.status,
+                        builder: (context, state) {
+                          if (state.workspace == null &&
+                              state.status == RequestStatus.failure) {
+                            return Center(
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.all(AppSpacing.xl),
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 420),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.cloud_off_outlined,
+                                        size: 48,
+                                        color: AppColors.danger,
+                                      ),
+                                      const SizedBox(height: AppSpacing.md),
+                                      Text(
+                                        l10n.pick(
+                                          'Unable to load admin workspace',
+                                          'تعذر تحميل بيانات لوحة التحكم',
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: Theme.of(context).textTheme.titleMedium,
+                                      ),
+                                      const SizedBox(height: AppSpacing.md),
+                                      AppButton(
+                                        label: l10n.t('retry'),
+                                        icon: Icons.refresh,
+                                        onPressed: () =>
+                                            context.read<AdminCubit>().loadWorkspace(),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+                          return widget.child;
+                        },
+                      ),
+                    ),
                   ],
                 ),
               ),
