@@ -26,6 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0.0);
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final GlobalKey _scrollViewportKey = GlobalKey();
   final GlobalKey _aboutKey = GlobalKey();
   final GlobalKey _servicesKey = GlobalKey();
   final GlobalKey _contactKey = GlobalKey();
@@ -53,14 +54,43 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  void _scrollToTop() {
+    if (!_scrollController.hasClients) return;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    if (reducedMotion) {
+      _scrollController.jumpTo(0.0);
+    } else {
+      _scrollController.animateTo(
+        0.0,
+        duration: const Duration(milliseconds: 520),
+        curve: const Cubic(0.22, 1.0, 0.36, 1.0),
+      );
+    }
+  }
+
   void _scrollTo(GlobalKey key) {
+    if (!_scrollController.hasClients) return;
     final targetContext = key.currentContext;
-    if (targetContext != null) {
-      final reducedMotion = MediaQuery.disableAnimationsOf(context);
-      Scrollable.ensureVisible(
-        targetContext,
-        duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 500),
-        curve: Curves.easeOutCubic,
+    final viewportContext = _scrollViewportKey.currentContext;
+    if (targetContext == null || viewportContext == null) return;
+
+    final targetBox = targetContext.findRenderObject() as RenderBox?;
+    final viewportBox = viewportContext.findRenderObject() as RenderBox?;
+    if (targetBox == null || viewportBox == null) return;
+
+    // Exact pixel offset of the section's top edge relative to the scroll viewport
+    final relativeTop = targetBox.localToGlobal(Offset.zero, ancestor: viewportBox).dy;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final targetOffset = (_scrollController.offset + relativeTop).clamp(0.0, maxScroll);
+
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    if (reducedMotion) {
+      _scrollController.jumpTo(targetOffset);
+    } else {
+      _scrollController.animateTo(
+        targetOffset,
+        duration: const Duration(milliseconds: 580),
+        curve: const Cubic(0.22, 1.0, 0.36, 1.0),
       );
     }
   }
@@ -151,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
               return const SizedBox.shrink();
             case 'contact':
               return FaqContactSection(
-                key: _contactKey,
+                contactAnchorKey: _contactKey,
                 faqs: bundle.publishedFaqs,
                 settings: bundle.settings,
                 showFaq: sectionMap.containsKey('faq'),
@@ -165,6 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
           key: _scaffoldKey,
           endDrawer: PublicNavDrawer(
             profile: bundle.profile,
+            onHomeTap: _scrollToTop,
             onAboutTap: () => _scrollTo(_aboutKey),
             onAreasTap: () => _scrollTo(_servicesKey),
             onContactTap: () => _scrollTo(_contactKey),
@@ -174,6 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 PublicNavBar(
                   profile: bundle.profile,
+                  onHomeTap: _scrollToTop,
                   onAboutTap: () => _scrollTo(_aboutKey),
                   onAreasTap: () => _scrollTo(_servicesKey),
                   onContactTap: () => _scrollTo(_contactKey),
@@ -205,6 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
                 Expanded(
+                  key: _scrollViewportKey,
                   child: RefreshIndicator(
                     onRefresh: () => context.read<PublicPortfolioCubit>().load(),
                     child: SingleChildScrollView(

@@ -11,6 +11,7 @@ import '../../../../domain/entities/doctor_profile.dart';
 
 class PublicNavBar extends StatelessWidget {
   final DoctorProfile profile;
+  final VoidCallback? onHomeTap;
   final VoidCallback? onAboutTap;
   final VoidCallback? onAreasTap;
   final VoidCallback? onContactTap;
@@ -19,6 +20,7 @@ class PublicNavBar extends StatelessWidget {
   const PublicNavBar({
     super.key,
     required this.profile,
+    this.onHomeTap,
     this.onAboutTap,
     this.onAreasTap,
     this.onContactTap,
@@ -50,7 +52,7 @@ class PublicNavBar extends StatelessWidget {
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: InkWell(
-                  onTap: () => context.go('/'),
+                  onTap: onHomeTap ?? () => context.go('/'),
                   borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                   child: Padding(
                     padding: const EdgeInsetsDirectional.symmetric(vertical: 4, horizontal: 2),
@@ -115,7 +117,7 @@ class PublicNavBar extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             if (isDesktop) ...[
-              _navLink(l10n.t('nav_home'), () => context.go('/')),
+              _navLink(l10n.t('nav_home'), onHomeTap ?? () => context.go('/')),
               if (onAboutTap != null) _navLink(l10n.t('nav_about'), onAboutTap!),
               if (onAreasTap != null) _navLink(l10n.t('nav_areas'), onAreasTap!),
               _navLink(l10n.t('nav_cases'), () => context.go('/cases')),
@@ -207,6 +209,7 @@ class PublicNavBar extends StatelessWidget {
 
 class PublicNavDrawer extends StatelessWidget {
   final DoctorProfile profile;
+  final VoidCallback? onHomeTap;
   final VoidCallback? onAboutTap;
   final VoidCallback? onAreasTap;
   final VoidCallback? onContactTap;
@@ -214,6 +217,7 @@ class PublicNavDrawer extends StatelessWidget {
   const PublicNavDrawer({
     super.key,
     required this.profile,
+    this.onHomeTap,
     this.onAboutTap,
     this.onAreasTap,
     this.onContactTap,
@@ -242,7 +246,7 @@ class PublicNavDrawer extends StatelessWidget {
               style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
             const Divider(height: 32),
-            _item(context, Icons.home_outlined, l10n.t('nav_home'), () => context.go('/')),
+            _item(context, Icons.home_outlined, l10n.t('nav_home'), onHomeTap ?? () => context.go('/')),
             if (onAboutTap != null)
               _item(context, Icons.school_outlined, l10n.t('nav_about'), onAboutTap!),
             if (onAreasTap != null)

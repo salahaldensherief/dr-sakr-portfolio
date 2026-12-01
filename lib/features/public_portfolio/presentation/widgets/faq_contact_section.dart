@@ -18,12 +18,14 @@ class FaqContactSection extends StatefulWidget {
   final List<FaqItem> faqs;
   final SiteSettings settings;
   final bool showFaq;
+  final GlobalKey? contactAnchorKey;
 
   const FaqContactSection({
     super.key,
     required this.faqs,
     required this.settings,
     this.showFaq = true,
+    this.contactAnchorKey,
   });
 
   @override
@@ -144,6 +146,7 @@ class _FaqContactSectionState extends State<FaqContactSection> {
             ),
           ),
         Container(
+          key: widget.contactAnchorKey,
           width: double.infinity,
           color: AppColors.surface,
           padding: EdgeInsetsDirectional.symmetric(
