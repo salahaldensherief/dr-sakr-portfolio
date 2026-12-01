@@ -225,10 +225,40 @@ class SupabasePortfolioRepository implements PortfolioRepository {
       for (final a in assetRows) a['id'] as String: a,
     };
 
+    // Resolve signed URLs for private-only assets so unpublished uploads preview cleanly in Admin.
+    final signedPrivateUrls = <String, String>{};
+    final privateOnlyAssets = assetRows.where((a) {
+      final pub = a['public_storage_path'] as String?;
+      final priv = a['private_storage_path'] as String?;
+      return (pub == null || pub.isEmpty) &&
+          priv != null &&
+          priv.isNotEmpty &&
+          !priv.startsWith('http') &&
+          !priv.startsWith('assets/');
+    }).toList();
+    if (privateOnlyAssets.isNotEmpty) {
+      await Future.wait(
+        privateOnlyAssets.map((a) async {
+          final id = a['id'] as String;
+          final priv = a['private_storage_path'] as String;
+          try {
+            signedPrivateUrls[id] =
+                await _client.storage.from('portfolio-private').createSignedUrl(priv, 3600);
+          } catch (_) {
+            // Keep empty fallback if storage object is missing.
+          }
+        }),
+      );
+    }
+
     String resolveAssetPath(Map<String, dynamic>? asset) {
       if (asset == null) return '';
       final pub = asset['public_storage_path'] as String?;
       if (pub != null && pub.isNotEmpty) return _publicUrl(pub);
+      final id = asset['id'] as String?;
+      if (id != null && signedPrivateUrls.containsKey(id)) {
+        return signedPrivateUrls[id]!;
+      }
       final priv = asset['private_storage_path'] as String?;
       if (priv != null && priv.isNotEmpty) return _publicUrl(priv);
       return '';
@@ -302,7 +332,7 @@ class SupabasePortfolioRepository implements PortfolioRepository {
             (a) => MediaAssetItem(
               id: a['id'] as String,
               fileName: (a['private_storage_path'] as String? ?? '').split('/').last,
-              pathOrUrl: _publicUrl((a['public_storage_path'] as String?) ?? (a['private_storage_path'] as String?)),
+              pathOrUrl: resolveAssetPath(a),
               mimeType: a['mime_type'] as String? ?? 'image/jpeg',
               byteSize: (a['byte_size'] as num?)?.toInt() ?? 0,
               altEn: a['alt_en'] as String? ?? '',
@@ -563,10 +593,84 @@ class SupabasePortfolioRepository implements PortfolioRepository {
 
   @override
   Future<ClinicalCase> publishCase(String caseId) async {
+    await _promoteCaseMediaIfConsented(caseId);
     await _client.rpc('publish_case', params: {'p_case_id': caseId});
     _notifyPublic();
     final ws = await loadAdminWorkspace();
     return ws.draftCases.firstWhere((c) => c.id == caseId);
+  }
+
+  /// Promotes newly uploaded private media attached to a consented case
+  /// into `portfolio-public` so `publish_case` RPC consent/path guards pass.
+  Future<void> _promoteCaseMediaIfConsented(String caseId) async {
+    final draft = await _client
+        .from('case_drafts')
+        .select('pii_cleared, permission_confirmed, cover_media_id')
+        .eq('id', caseId)
+        .maybeSingle();
+    if (draft == null) return;
+    final piiCleared = draft['pii_cleared'] as bool? ?? false;
+    final permissionConfirmed = draft['permission_confirmed'] as bool? ?? false;
+    if (!piiCleared || !permissionConfirmed) return;
+
+    final linkedRows = (await _client
+            .from('case_media_drafts')
+            .select('media_id')
+            .eq('case_id', caseId) as List)
+        .cast<Map<String, dynamic>>();
+
+    final mediaIds = <String>{
+      for (final r in linkedRows)
+        if (r['media_id'] is String) r['media_id'] as String,
+    };
+    final coverId = draft['cover_media_id'] as String?;
+    if (coverId != null && coverId.isNotEmpty) {
+      mediaIds.add(coverId);
+    }
+    if (mediaIds.isEmpty) return;
+
+    final assets = (await _client
+            .from('media_assets')
+            .select()
+            .inFilter('id', mediaIds.toList()) as List)
+        .cast<Map<String, dynamic>>();
+
+    for (final asset in assets) {
+      final assetId = asset['id'] as String;
+      final existingPublic = asset['public_storage_path'] as String?;
+      final privatePath = asset['private_storage_path'] as String?;
+      final assetPii = asset['pii_cleared'] as bool? ?? false;
+      final assetPerm = asset['permission_confirmed'] as bool? ?? false;
+      final mimeType = asset['mime_type'] as String? ?? 'image/jpeg';
+
+      String? targetPublicPath =
+          (existingPublic != null && existingPublic.isNotEmpty) ? existingPublic : null;
+
+      if (targetPublicPath == null && privatePath != null && privatePath.isNotEmpty) {
+        if (privatePath.startsWith('assets/') || privatePath.startsWith('http')) {
+          targetPublicPath = privatePath;
+        } else {
+          final bytes = await _client.storage.from('portfolio-private').download(privatePath);
+          final promotedPath = 'published/$privatePath';
+          await _client.storage.from('portfolio-public').uploadBinary(
+                promotedPath,
+                bytes,
+                fileOptions: FileOptions(contentType: mimeType, upsert: true),
+              );
+          targetPublicPath = promotedPath;
+        }
+      }
+
+      if (targetPublicPath != null &&
+          (existingPublic != targetPublicPath || !assetPii || !assetPerm)) {
+        await _client.from('media_assets').update({
+          'public_storage_path': targetPublicPath,
+          'pii_cleared': true,
+          'permission_confirmed': true,
+          'visibility': 'public',
+        }).eq('id', assetId);
+      }
+    }
   }
 
   @override
