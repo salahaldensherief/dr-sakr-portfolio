@@ -5,7 +5,6 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_cubit.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../domain/entities/doctor_profile.dart';
 
@@ -124,30 +123,8 @@ class PublicNavBar extends StatelessWidget {
               if (onContactTap != null) _navLink(l10n.t('nav_contact'), onContactTap!),
               const SizedBox(width: AppSpacing.xs),
               _langToggle(context, l10n, compact: false),
-              const SizedBox(width: AppSpacing.xs),
-              AppButton(
-                label: l10n.t('nav_admin'),
-                variant: AppButtonVariant.secondary,
-                icon: Icons.dashboard_customize_outlined,
-                onPressed: () => context.go('/admin'),
-              ),
             ] else if (isMedium) ...[
               _navLink(l10n.t('nav_cases'), () => context.go('/cases')),
-              const SizedBox(width: 4),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(48, 44),
-                  foregroundColor: AppColors.navy,
-                  backgroundColor: AppColors.sandSoft,
-                  side: const BorderSide(color: AppColors.sand),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                  ),
-                ),
-                onPressed: () => context.go('/admin'),
-                icon: const Icon(Icons.dashboard_customize_outlined, size: 16),
-                label: Text(l10n.t('nav_admin'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-              ),
               const SizedBox(width: 8),
               _langToggle(context, l10n, compact: false),
               const SizedBox(width: 4),
@@ -254,17 +231,6 @@ class PublicNavDrawer extends StatelessWidget {
             _item(context, Icons.collections_bookmark_outlined, l10n.t('nav_cases'), () => context.go('/cases')),
             if (onContactTap != null)
               _item(context, Icons.mail_outline, l10n.t('nav_contact'), onContactTap!),
-            const Divider(height: 32),
-            AppButton(
-              label: l10n.t('nav_admin'),
-              variant: AppButtonVariant.secondary,
-              icon: Icons.dashboard_customize_outlined,
-              expand: true,
-              onPressed: () {
-                Navigator.of(context).pop();
-                context.go('/admin');
-              },
-            ),
           ],
         ),
       ),

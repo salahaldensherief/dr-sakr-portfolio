@@ -513,6 +513,38 @@ class PublicFooter extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white60, fontSize: 12),
             ),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 6,
+              children: [
+                Text(
+                  l10n.pick('Developed by Salah Sheref', 'تطوير: صلاح شريف'),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Text('•', style: TextStyle(color: AppColors.sand, fontSize: 12)),
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.sandLight,
+                    minimumSize: const Size(48, 36),
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 4),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onPressed: () => UrlHelper.launchSafe('tel:01003403606'),
+                  icon: const Icon(Icons.phone_outlined, size: 14),
+                  label: const Text(
+                    '01003403606',
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
