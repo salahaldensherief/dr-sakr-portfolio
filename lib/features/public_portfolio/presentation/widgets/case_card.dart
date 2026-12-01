@@ -5,7 +5,6 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/editorial_reveal.dart';
 import '../../../../core/widgets/smart_media_image.dart';
 import '../../../../domain/entities/case_category.dart';
 import '../../../../domain/entities/clinical_case.dart';
@@ -315,13 +314,11 @@ class _CaseCardState extends State<CaseCard> {
       ),
     );
 
-    return EditorialReveal(
-      delay: Duration(milliseconds: ((widget.indexNumber - 1) % 3) * 85),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: AnimatedContainer(
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
           duration: animDuration,
           curve: const Cubic(0.22, 1.0, 0.36, 1.0),
           transform: Matrix4.translationValues(0, _hovered && !reducedMotion ? -5 : 0, 0),
@@ -379,8 +376,7 @@ class _CaseCardState extends State<CaseCard> {
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _peekChip({

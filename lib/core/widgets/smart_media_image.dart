@@ -32,6 +32,8 @@ class SmartMediaImage extends StatelessWidget {
         fit: fit,
         width: width,
         height: height,
+        gaplessPlayback: true,
+        filterQuality: FilterQuality.medium,
         semanticLabel: semanticLabel,
         errorBuilder: (_, _, _) => _fallback(),
       );
@@ -43,6 +45,8 @@ class SmartMediaImage extends StatelessWidget {
         fit: fit,
         width: width,
         height: height,
+        gaplessPlayback: true,
+        filterQuality: FilterQuality.medium,
         semanticLabel: semanticLabel,
         loadingBuilder: (context, child, progress) {
           if (progress == null) return child;
@@ -69,6 +73,8 @@ class SmartMediaImage extends StatelessWidget {
       fit: fit,
       width: width,
       height: height,
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.medium,
       semanticLabel: semanticLabel,
       errorBuilder: (_, _, _) => _fallback(),
     );

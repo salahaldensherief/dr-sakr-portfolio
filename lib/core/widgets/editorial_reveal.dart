@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
 
-/// Tasteful editorial reveal transition (staggered fade + subtle upward glide + micro-scale)
-/// that automatically respects system reduced-motion settings.
+/// Lightweight, CanvasKit/WebGL-safe editorial reveal transition
+/// (staggered fade + gentle upward glide) that respects reduced-motion settings
+/// without creating excessive GPU saveLayer/RepaintBoundary overhead during route transitions.
 class EditorialReveal extends StatefulWidget {
   final Widget child;
   final Duration delay;
   final Duration duration;
   final double offsetY;
-  final double beginScale;
 
   const EditorialReveal({
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.duration = const Duration(milliseconds: 560),
-    this.offsetY = 18,
-    this.beginScale = 0.975,
+    this.duration = const Duration(milliseconds: 380),
+    this.offsetY = 12,
   });
 
   @override
@@ -27,7 +26,6 @@ class _EditorialRevealState extends State<EditorialReveal>
   late final AnimationController _controller;
   late final Animation<double> _opacity;
   late final Animation<Offset> _slide;
-  late final Animation<double> _scale;
   bool _started = false;
 
   @override
@@ -43,7 +41,6 @@ class _EditorialRevealState extends State<EditorialReveal>
       begin: Offset(0, widget.offsetY / 100),
       end: Offset.zero,
     ).animate(curve);
-    _scale = Tween<double>(begin: widget.beginScale, end: 1.0).animate(curve);
   }
 
   @override
@@ -70,23 +67,19 @@ class _EditorialRevealState extends State<EditorialReveal>
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: FadeTransition(
-        opacity: _opacity,
-        child: SlideTransition(
-          position: _slide,
-          child: ScaleTransition(
-            scale: _scale,
-            child: widget.child,
-          ),
-        ),
+    return FadeTransition(
+      opacity: _opacity,
+      child: SlideTransition(
+        position: _slide,
+        child: widget.child,
       ),
     );
   }
 }
 
-/// Slow breathing ambient radial orb for luxury dark hero backgrounds.
-class EditorialAmbientGlow extends StatefulWidget {
+/// Static GPU-friendly radial glow orb for luxury dark hero backgrounds.
+/// Avoids infinite 60fps WebGL texture repaints during scrolling and route transitions.
+class EditorialAmbientGlow extends StatelessWidget {
   final double size;
   final Color color;
   final Duration duration;
@@ -99,67 +92,22 @@ class EditorialAmbientGlow extends StatefulWidget {
   });
 
   @override
-  State<EditorialAmbientGlow> createState() => _EditorialAmbientGlowState();
-}
-
-class _EditorialAmbientGlowState extends State<EditorialAmbientGlow>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.stop();
-      _controller.value = 0.5;
-    } else if (!_controller.isAnimating) {
-      _controller.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          final t = Curves.easeInOut.transform(_controller.value);
-          return Transform.scale(
-            scale: 0.92 + (t * 0.16),
-            child: Opacity(
-              opacity: 0.72 + (t * 0.28),
-              child: child,
-            ),
-          );
-        },
-        child: Container(
-          width: widget.size,
-          height: widget.size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: [widget.color, Colors.transparent],
-            ),
-          ),
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [color, Colors.transparent],
         ),
       ),
     );
   }
 }
 
-/// Interactive 3D perspective tilt frame that responds smoothly to pointer hover.
+/// Smooth GPU-safe hover lift & subtle parallax translation frame.
+/// Avoids 3D perspective Matrix4 clipping/flicker artifacts in Flutter Web CanvasKit.
 class EditorialTiltFrame extends StatefulWidget {
   final Widget child;
   final double maxTiltRadians;
@@ -175,7 +123,6 @@ class EditorialTiltFrame extends StatefulWidget {
 }
 
 class _EditorialTiltFrameState extends State<EditorialTiltFrame> {
-  Offset _normalized = Offset.zero;
   bool _hovered = false;
 
   @override
@@ -183,49 +130,26 @@ class _EditorialTiltFrameState extends State<EditorialTiltFrame> {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     if (reducedMotion) return widget.child;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return MouseRegion(
-          onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() {
-            _hovered = false;
-            _normalized = Offset.zero;
-          }),
-          onHover: (event) {
-            final w = constraints.maxWidth;
-            final h = constraints.maxHeight;
-            if (w <= 0 || h <= 0) return;
-            final nx = ((event.localPosition.dx / w) - 0.5) * 2;
-            final ny = ((event.localPosition.dy / h) - 0.5) * 2;
-            setState(() {
-              _normalized = Offset(nx.clamp(-1.0, 1.0), ny.clamp(-1.0, 1.0));
-            });
-          },
-          child: TweenAnimationBuilder<Offset>(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            tween: Tween<Offset>(end: _normalized),
-            builder: (context, offset, child) {
-              final matrix = Matrix4.identity()
-                ..setEntry(3, 2, 0.001)
-                ..rotateX(-offset.dy * widget.maxTiltRadians)
-                ..rotateY(offset.dx * widget.maxTiltRadians)
-                ..scaleByDouble(_hovered ? 1.015 : 1.0, _hovered ? 1.015 : 1.0, 1.0, 1.0);
-              return Transform(
-                alignment: Alignment.center,
-                transform: matrix,
-                child: child,
-              );
-            },
-            child: widget.child,
-          ),
-        );
-      },
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedScale(
+        scale: _hovered ? 1.018 : 1.0,
+        duration: const Duration(milliseconds: 260),
+        curve: const Cubic(0.22, 1.0, 0.36, 1.0),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 260),
+          curve: const Cubic(0.22, 1.0, 0.36, 1.0),
+          transform: Matrix4.translationValues(0, _hovered ? -4 : 0, 0),
+          child: widget.child,
+        ),
+      ),
     );
   }
 }
 
-/// Subtle periodic diagonal light sheen for hero primary CTAs.
+/// Refined one-shot + hover-triggered champagne sheen for primary CTAs.
+/// Runs cleanly on entrance and on hover instead of continuous 60fps background repaints.
 class EditorialGoldShimmer extends StatefulWidget {
   final Widget child;
   final BorderRadius borderRadius;
@@ -243,24 +167,25 @@ class EditorialGoldShimmer extends StatefulWidget {
 class _EditorialGoldShimmerState extends State<EditorialGoldShimmer>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  bool _playedInitial = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3400),
+      duration: const Duration(milliseconds: 950),
     );
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
+    if (_playedInitial || MediaQuery.disableAnimationsOf(context)) return;
+    _playedInitial = true;
+    Future<void>.delayed(const Duration(milliseconds: 650), () {
+      if (mounted) _controller.forward(from: 0);
+    });
   }
 
   @override
@@ -269,11 +194,19 @@ class _EditorialGoldShimmerState extends State<EditorialGoldShimmer>
     super.dispose();
   }
 
+  void _triggerSweep() {
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    if (!_controller.isAnimating) {
+      _controller.forward(from: 0);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) return widget.child;
 
-    return RepaintBoundary(
+    return MouseRegion(
+      onEnter: (_) => _triggerSweep(),
       child: ClipRRect(
         borderRadius: widget.borderRadius,
         child: Stack(
@@ -284,24 +217,18 @@ class _EditorialGoldShimmerState extends State<EditorialGoldShimmer>
                 child: AnimatedBuilder(
                   animation: _controller,
                   builder: (context, _) {
-                    // Sweep across during first 35% of cycle, pause gently for the rest.
-                    final v = _controller.value;
-                    if (v > 0.38) return const SizedBox.shrink();
-                    final sweep = (v / 0.38) * 2.6 - 1.3;
-                    return FractionallySizedBox(
-                      widthFactor: 1.0,
-                      heightFactor: 1.0,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment(sweep - 0.35, -0.6),
-                            end: Alignment(sweep + 0.35, 0.6),
-                            colors: [
-                              Colors.transparent,
-                              Colors.white.withValues(alpha: 0.28),
-                              Colors.transparent,
-                            ],
-                          ),
+                    if (!_controller.isAnimating) return const SizedBox.shrink();
+                    final sweep = (_controller.value * 2.6) - 1.3;
+                    return DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment(sweep - 0.35, -0.6),
+                          end: Alignment(sweep + 0.35, 0.6),
+                          colors: [
+                            Colors.transparent,
+                            Colors.white.withValues(alpha: 0.28),
+                            Colors.transparent,
+                          ],
                         ),
                       ),
                     );
@@ -334,7 +261,7 @@ class AnimatedStatNumber extends StatelessWidget {
     }
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: value.toDouble()),
-      duration: const Duration(milliseconds: 780),
+      duration: const Duration(milliseconds: 700),
       curve: const Cubic(0.22, 1.0, 0.36, 1.0),
       builder: (context, val, _) => Text('${val.round()}', style: style),
     );
