@@ -27,7 +27,7 @@ class PdfSeedData {
       bioEn:
           'Passionate and detail-oriented dental graduate committed to applying evidence-based clinical protocols and delivering patient-centered dental care. Works under magnification using dental loupes and documents clinical workflows with Nikon D5300 dental photography.',
       bioAr:
-          'طبيب أسنان شغوف ودقيق بالتفاصيل، ملتزم بتطبيق البروتوكولات العلاجية القائمة على الدليل العلمي وتقديم رعاية عالية الجودة للمرضى. يعتمد على التكبير البصري باستخدام عدسات التكبير الطبية (Loupes) وتوثيق الخطوات السريرية بالتصوير الطبي بكاميرا Nikon D5300.',
+          'طبيب أسنان شغوف ودقيق بالتفاصيل، ملتزم بتطبيق البروتوكولات العلاجية القائمة على الدليل العلمي وتقديم رعاية عالية الجودة للمرضى. يعتمد على التكبير البصري باستخدام عدسات التكبير الطبية (Loupes) وتوثيق خطوات العلاج بالتصوير الطبي بكاميرا Nikon D5300.',
       portraitPath: 'assets/clinical/doctor_portrait.jpg',
       graduationPhotoPath: 'assets/clinical/doctor_graduation.jpg',
       clinicalActionPhotoPath: 'assets/clinical/doctor_clinical_bw.jpg',
@@ -49,7 +49,7 @@ class PdfSeedData {
           titleEn: 'Dental Operator — Smilence Clinic',
           titleAr: 'طبيب أسنان ممارس — عيادة Smilence',
           subtitleEn: 'Hands-on clinical practice in restorative, endodontic, and surgical procedures',
-          subtitleAr: 'ممارسة سريرية عملية في حالات الترميم التحفظي وعلاج الجذور والخلع الجراحي',
+          subtitleAr: 'ممارسة عملية في حالات الترميم التحفظي وعلاج الجذور والخلع الجراحي',
           periodEn: '6 Months',
           periodAr: '6 أشهر',
           sortOrder: 2,
@@ -58,9 +58,9 @@ class PdfSeedData {
           id: 'cred-exp-2',
           type: CredentialType.experience,
           titleEn: 'Clinical Observer — Multiple Dental Clinics',
-          titleAr: 'مراقب سريري في عدة عيادات أسنان',
+          titleAr: 'تدريب ومتابعة عملية في عدة عيادات أسنان',
           subtitleEn: 'Continuous clinical observation and interdisciplinary case exposure',
-          subtitleAr: 'متابعة سريرية مستمرة وتطوير مهني في بروتوكولات العلاج المختلفة',
+          subtitleAr: 'متابعة عملية مستمرة وتطوير مهني في بروتوكولات العلاج المختلفة',
           periodEn: 'Ongoing Development',
           periodAr: 'تطوير مهني مستمر',
           sortOrder: 3,
@@ -69,9 +69,9 @@ class PdfSeedData {
           id: 'cred-cert-1',
           type: CredentialType.certification,
           titleEn: 'Certified Clinical Dental Photography',
-          titleAr: 'دورة معتمدة في التصوير الفوتوغرافي السريري للأسنان',
+          titleAr: 'دورة معتمدة في التصوير الطبي الفوتوغرافي للأسنان',
           subtitleEn: 'Proficient in standardized intraoral & clinical documentation using Nikon D5300',
-          subtitleAr: 'إتقان التوثيق الفوتوغرافي السريري للأسنان باستخدام كاميرا Nikon D5300',
+          subtitleAr: 'إتقان التوثيق الفوتوغرافي الطبي للأسنان باستخدام كاميرا Nikon D5300',
           periodEn: 'Certified Course',
           periodAr: 'شهادة معتمدة',
           sortOrder: 4,
@@ -80,11 +80,11 @@ class PdfSeedData {
           id: 'cred-skill-1',
           type: CredentialType.skill,
           titleEn: 'Magnification-Assisted Clinical Procedures',
-          titleAr: 'إجراءات سريرية مدعومة بعدسات التكبير (Loupes)',
+          titleAr: 'إجراءات علاجية مدعومة بعدسات التكبير (Loupes)',
           subtitleEn: 'Works with magnifying loupes and rubber dam isolation for enhanced clinical precision',
           subtitleAr: 'العمل بعدسات التكبير الطبية والعزل بالحاجز المطاطي لرفع دقة التشخيص والعلاج',
           periodEn: 'Clinical Standard',
-          periodAr: 'معيار سريري',
+          periodAr: 'معيار علاجي',
           sortOrder: 5,
         ),
       ],
@@ -104,11 +104,11 @@ class PdfSeedData {
       clinicHoursEn: '',
       clinicHoursAr: '',
       seoTitleEn: 'Dr. Muhammad Magdy Sakr | Dental Clinical Portfolio',
-      seoTitleAr: 'د. محمد مجدي صقر | بورتفوليو الحالات السريرية لطب الأسنان',
+      seoTitleAr: 'د. محمد مجدي صقر | معرض حالات طب الأسنان',
       seoDescriptionEn:
           'Documented restorative, endodontic, and oral surgery dental cases by Dr. Muhammad Magdy Sakr (ACU 2025).',
       seoDescriptionAr:
-          'بورتفوليو سريري موثق لحالات الترميم التحفظي وعلاج الجذور وجراحة الفم للدكتور محمد مجدي صقر.',
+          'معرض حالات موثق في الترميم التحفظي وعلاج الجذور وجراحة الفم للدكتور محمد مجدي صقر.',
       enableInquiries: true,
       enablePdfDownload: false,
     );
@@ -119,7 +119,7 @@ class PdfSeedData {
       SiteSection(
         key: 'hero',
         titleEn: 'Documented Clinical Precision.',
-        titleAr: 'دقة سريرية موثقة بالصورة والأشعة.',
+        titleAr: 'دقة علاجية موثقة بالصورة والأشعة.',
         subtitleEn:
             'Explore step-by-step restorative, endodontic, and oral surgery cases documented under rubber dam isolation and magnification.',
         subtitleAr:
@@ -129,23 +129,23 @@ class PdfSeedData {
       SiteSection(
         key: 'about',
         titleEn: 'Qualifications & Clinical Practice',
-        titleAr: 'المؤهلات والممارسة السريرية',
+        titleAr: 'المؤهلات والخبرة العملية',
         subtitleEn: 'Academic foundation, clinical training, and documentation standards.',
-        subtitleAr: 'التأهيل الأكاديمي والخبرة العملية ومعايير التوثيق السريري.',
+        subtitleAr: 'التأهيل الأكاديمي والخبرة العملية ومعايير التوثيق الطبي.',
         sortOrder: 2,
       ),
       SiteSection(
         key: 'services',
         titleEn: 'Documented Areas of Practice',
-        titleAr: 'المجالات السريرية الموثقة',
+        titleAr: 'التخصصات والعلاجات الموثقة',
         subtitleEn: 'Core clinical disciplines reflected across the documented portfolio.',
-        subtitleAr: 'المجالات السريرية الأساسية الموثقة داخل البورتفوليو.',
+        subtitleAr: 'التخصصات العلاجية الأساسية الموثقة داخل البورتفوليو.',
         sortOrder: 3,
       ),
       SiteSection(
         key: 'featured_cases',
         titleEn: 'Selected Clinical Cases',
-        titleAr: 'مختارات من الحالات السريرية',
+        titleAr: 'مختارات من الحالات العلاجية',
         subtitleEn: 'Structured case narratives with patient summaries, radiographs, and treatment sequences.',
         subtitleAr: 'حالات منظمة تشمل ملخصاً مبسطاً للمريض، الأشعة، ومراحل العلاج بالصور.',
         sortOrder: 4,
@@ -249,7 +249,7 @@ class PdfSeedData {
         id: 'srv-4',
         categoryId: catRestorativeId,
         titleEn: 'Magnification & Clinical Photography',
-        titleAr: 'التكبير البصري والتوثيق السريري',
+        titleAr: 'التكبير البصري والتوثيق الطبي',
         descriptionEn:
             'Procedures assisted by magnifying loupes and documented via Nikon D5300 clinical photography for clear patient communication.',
         descriptionAr:
@@ -285,11 +285,11 @@ class PdfSeedData {
       FaqItem(
         id: 'faq-3',
         questionEn: 'Are the clinical photos and radiographs in this portfolio real documented cases?',
-        questionAr: 'هل الصور السريرية والأشعة المعروضة لحالات موثقة حقيقية؟',
+        questionAr: 'هل الصور الطبية والأشعة المعروضة لحالات موثقة حقيقية؟',
         answerEn:
             'Yes. Every published case is documented directly from Dr. Muhammad Magdy Sakr’s clinical portfolio, showing sequential clinical photographs and radiographs without AI alteration.',
         answerAr:
-            'نعم، كل حالة منشورة موثقة مباشرة من البورتفوليو السريري للدكتور محمد مجدي صقر بتسلسل الصور والأشعة الحقيقية دون أي تعديل بالذكاء الاصطناعي.',
+            'نعم، كل حالة منشورة موثقة مباشرة من معرض حالات الدكتور محمد مجدي صقر بتسلسل الصور والأشعة الحقيقية دون أي تعديل بالذكاء الاصطناعي.',
         sortOrder: 3,
       ),
     ];
@@ -407,7 +407,7 @@ class PdfSeedData {
         clinicalDescriptionEn:
             'Patient presented with severe pain on the upper right side. Clinical exam and periapical radiograph confirmed irreversible pulpitis with asymptomatic apical periodontitis. Managed with access cavity, obturation, coronal seal and proximal contact reconstruction, marginal elevation, composite build-up, and finishing/polishing.',
         clinicalDescriptionAr:
-            'حضر المريض بألم شديد بالناحية العلوية اليمنى. أظهر الفحص السريري والأشعة التهاب عصب غير ردود مع التهاب ذروي غير عرضي. تم إجراء فتح الحجرة اللبية وحشو القنوات ثم الإغلاق وإعادة نقطة التماس ورفع الحواف وبناء الكومبوزيت والتشطيب والتلميع.',
+            'حضر المريض بألم شديد بالناحية العلوية اليمنى. أظهر الفحص الطبي والأشعة التهاب عصب غير ردود مع التهاب ذروي غير عرضي. تم إجراء فتح الحجرة اللبية وحشو القنوات ثم الإغلاق وإعادة نقطة التماس ورفع الحواف وبناء الكومبوزيت والتشطيب والتلميع.',
         presentingComplaintEn: 'Severe upper right pain; irreversible pulpitis with asymptomatic apical periodontitis.',
         presentingComplaintAr: 'ألم حاد بالناحية العلوية اليمنى؛ التهاب عصب غير ردود مع التهاب ذروي غير عرضي.',
         materialsEn: 'Rubber dam isolation, root canal obturation, marginal elevation, direct composite build-up, finishing & polishing.',
@@ -427,7 +427,7 @@ class PdfSeedData {
           CaseStage(id: 'r02-s3', order: 3, titleEn: 'Marginal Elevation, Build-Up & Polishing', titleAr: 'رفع الحواف وبناء الكومبوزيت والتلميع', notesEn: 'Deep marginal elevation followed by direct composite build-up, finishing, and polishing.', notesAr: 'رفع الحواف العميقة يليه بناء الكومبوزيت والتشطيب والتلميع النهائي.'),
         ],
         media: const [
-          CaseMediaItem(id: 'r02-m1', mediaAssetId: 'ma-rest02-preop', pathOrUrl: 'assets/clinical/rest02_preop.jpg', mediaType: ClinicalMediaType.clinicalPhoto, stageLabelEn: 'Preoperative', stageLabelAr: 'قبل العلاج', captionEn: 'Preoperative clinical view under rubber dam.', captionAr: 'الصورة السريرية قبل بدء العلاج تحت العزل.', sortOrder: 1),
+          CaseMediaItem(id: 'r02-m1', mediaAssetId: 'ma-rest02-preop', pathOrUrl: 'assets/clinical/rest02_preop.jpg', mediaType: ClinicalMediaType.clinicalPhoto, stageLabelEn: 'Preoperative', stageLabelAr: 'قبل العلاج', captionEn: 'Preoperative clinical view under rubber dam.', captionAr: 'الصورة الطبية قبل بدء العلاج تحت العزل.', sortOrder: 1),
           CaseMediaItem(id: 'r02-m2', mediaAssetId: 'ma-rest02-xray', pathOrUrl: 'assets/clinical/rest02_xray.jpg', mediaType: ClinicalMediaType.radiograph, stageLabelEn: 'Preoperative Radiograph', stageLabelAr: 'أشعة قبل العلاج', captionEn: 'Periapical radiograph confirming diagnosis.', captionAr: 'أشعة ذروية لتأكيد التشخيص.', sortOrder: 2),
           CaseMediaItem(id: 'r02-m3', mediaAssetId: 'ma-rest02-access', pathOrUrl: 'assets/clinical/rest02_access.jpg', mediaType: ClinicalMediaType.clinicalPhoto, stageLabelEn: 'Access Cavity', stageLabelAr: 'فتح الحجرة اللبية', captionEn: 'Clean access cavity visualization.', captionAr: 'فتح وتنظيف الحجرة اللبية.', sortOrder: 3),
           CaseMediaItem(id: 'r02-m4', mediaAssetId: 'ma-rest02-obt', pathOrUrl: 'assets/clinical/rest02_obturation.jpg', mediaType: ClinicalMediaType.clinicalPhoto, stageLabelEn: 'Obturation', stageLabelAr: 'حشو القنوات', captionEn: 'Completed root canal obturation.', captionAr: 'اكتمال حشو القنوات الجذرية.', sortOrder: 4),
@@ -779,7 +779,7 @@ class PdfSeedData {
         fileName: 'doctor_clinical_bw.jpg',
         pathOrUrl: 'assets/clinical/doctor_clinical_bw.jpg',
         altEn: 'Dr. Muhammad Magdy Sakr performing a dental procedure',
-        altAr: 'د. محمد مجدي صقر أثناء إجراء سريري',
+        altAr: 'د. محمد مجدي صقر أثناء إجراء علاجي',
         isPublic: true,
         uploadedAt: now,
       ),

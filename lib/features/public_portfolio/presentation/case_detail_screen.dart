@@ -668,7 +668,7 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.pick('NEXT DOCUMENTED CASE', 'الحالة السريرية التالية'),
+                    l10n.pick('NEXT DOCUMENTED CASE', 'الحالة العلاجية التالية'),
                     style: const TextStyle(
                       color: AppColors.sand,
                       fontSize: 11,

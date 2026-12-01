@@ -322,7 +322,7 @@ class HeroSection extends StatelessWidget {
               runSpacing: AppSpacing.xs,
               children: [
                 _factPill(Icons.verified_outlined, l10n.pick('ACU Class of 2025', 'جامعة الأهرام الكندية 2025')),
-                _factPill(Icons.camera_alt_outlined, l10n.pick('Nikon D5300 Photography', 'تصوير سريري Nikon D5300')),
+                _factPill(Icons.camera_alt_outlined, l10n.pick('Nikon D5300 Photography', 'تصوير طبي Nikon D5300')),
                 _factPill(Icons.visibility_outlined, l10n.pick('Magnifying Loupes', 'عدسات تكبير طبية')),
               ],
             ),

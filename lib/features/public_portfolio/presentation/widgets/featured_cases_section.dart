@@ -507,7 +507,7 @@ class _CaseSpotlightStageState extends State<_CaseSpotlightStage> {
                 child: Text(
                   l10n.pick(
                     'Drag across the clinical image to compare Before & After live',
-                    'اسحب فوق الصورة السريرية لمقارنة قبل وبعد مباشرة',
+                    'اسحب فوق الصورة لمقارنة قبل وبعد مباشرة',
                   ),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.78),

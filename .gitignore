@@ -52,3 +52,5 @@ app.*.map.json
 *.key
 *.p12
 *.jks
+.vercel
+.env*

@@ -1297,7 +1297,7 @@ class _AdminCaseEditorViewState extends State<AdminCaseEditorView> {
               ok: _media.isNotEmpty,
               label: l10n.pick(
                 'At least one clinical photograph or radiograph attached',
-                'تم إرفاق صورة سريرية أو أشعة واحدة على الأقل',
+                'تم إرفاق صورة طبية أو أشعة واحدة على الأقل',
               ),
             ),
             const Divider(height: 24),

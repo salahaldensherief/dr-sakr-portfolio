@@ -96,7 +96,7 @@ class PublicNavBar extends StatelessWidget {
                               ),
                               if (!isCompact)
                                 Text(
-                                  l10n.pick('DENTAL CLINICAL PORTFOLIO', 'بورتفوليو طب الأسنان السريري'),
+                                  l10n.pick('DENTAL CLINICAL PORTFOLIO', 'معرض حالات طب الأسنان'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
