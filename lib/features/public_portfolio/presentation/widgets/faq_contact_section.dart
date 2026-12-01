@@ -520,7 +520,7 @@ class PublicFooter extends StatelessWidget {
               spacing: 6,
               children: [
                 Text(
-                  l10n.pick('Developed by Salah Sheref', 'تطوير: صلاح شريف'),
+                  l10n.pick('Developed by Salah Eldin Sherief', 'تطوير: صلاح الدين شريف'),
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 12.5,
